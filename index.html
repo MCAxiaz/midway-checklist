@@ -85,11 +85,11 @@ h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 #tip[hidden]{display:none}
 #tip b{display:block;margin-bottom:4px}
 #tip small{display:block;color:var(--dim);margin-top:6px;font-size:14px}
-#tip .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#tip .path{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 #tip .or{color:var(--dim);font-size:14px;margin:6px 0}
 #tip .c{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:3px 8px 3px 3px;font-size:14px}
 #tip .c img{width:28px;height:20px;border-radius:4px;object-fit:cover}
-#tip .sub{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid var(--line)}
+#tip .sub{margin:0 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-block:24px 40px;color:var(--dim);font-size:15px}
 footer a,main a{color:var(--acc)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
@@ -328,14 +328,15 @@ function drawH(){
 }
 const cImg=n=>COMP[n]?`<img alt="" src="${CDN}items/${COMP[n]}.png">`:iImg(n).replace(' class="ic"','').replace('class="ic ph"','class="ph"');
 const chip=c=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}</span>`};
-const path=r=>r.split("|").map(a=>{const cs=a.split("+").map(x=>x.trim());return`<div class="path">${cs.map(chip).join("+")}</div>${cs.filter(c=>PARTS[c]).map(c=>`<div class="sub"><small>${esc(c)}</small><div class="path">${PARTS[c].split("+").map(x=>chip(x.trim())).join("+")}</div></div>`).join("")}`}).join('<div class="or">or</div>');
+const list=r=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c)+(PARTS[c]?`<div class="sub">${list(PARTS[c])}</div>`:"")).join("")}</div>`;
+const path=r=>r.split("|").map(list).join('<div class="or">or</div>');
 const PBY=Object.fromEntries(Object.keys(PARTS).map(n=>["p:"+slug(n),n]));
 const USED=Object.fromEntries(Object.keys(PARTS).map(n=>[n,ANT.filter(a=>a[1].split(/[+|]/).some(c=>c.trim()===n)).map(a=>a[0])]));
 const ANTBY=Object.fromEntries([...ANT].map(a=>["a:"+slug(a[0]),a]));
 const SVBY=Object.fromEntries(ALLS.map(o=>[o.id,o.n]));
 function tipHtml(id){
   if(SVBY[id]){const n=SVBY[id],e=EFF[n];return e?`<b>${esc(n)}</b>${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}`:""}
-  const pn=PBY[id];if(pn)return`<b>Build path</b><div class="path">${PARTS[pn].split("+").map(x=>chip(x.trim())).join("+")}</div>`;
+  const pn=PBY[id];if(pn)return`<b>Build path</b>${list(PARTS[pn])}`;
   const a=ANTBY[id];if(a)return`<b>Build path</b>${path(a[1])}${NOTE[a[0]]?`<small>${esc(NOTE[a[0]])}</small>`:""}`;
   return"";
 }
