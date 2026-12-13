@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midway antiques and souvenirs</title>
-<meta name="claude:search" content="A fan-made collection checklist for the Dota 2 Midway of Madness mode in the Dark Carnival event. Tick off every antique you have built and every souvenir you have found, hero by hero, with search, filters and saved progress. Dark carnival look with striped tent colours, like a game completion tracker or collection log.">
+<meta name="claude:search" content="A fan-made collection checklist for the Dota 2 Midway of Madness mode in the Dark Carnival event. Tick off every antique you have built and every souvenir you have found, hero by hero, mark heroes beaten on difficulty 5, with icons, search, filters and saved progress. Dark carnival look with striped tent colours, like a game completion tracker or collection log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -46,17 +46,23 @@ section[hidden]{display:none}
 h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .note{color:var(--dim);font-size:15px;max-width:75ch;margin:4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
-.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.item{display:grid;grid-template-columns:24px 48px minmax(0,1fr);gap:2px 12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
 .item input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);cursor:pointer}
-.item .nm{font-weight:700}
-.item .meta{grid-column:2;color:var(--dim);font-size:14px}
-.item .rec{grid-column:2;font-size:14px}
+.item .nm{font-weight:700;grid-column:3}
+.item .ic{grid-column:2;grid-row:1/span 3;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:1px solid var(--line)}
+.item .ph{display:grid;place-items:center;font-weight:700;color:var(--dim);font-size:15px}
+.item .ic.hp{width:48px;height:27px;align-self:start;margin-top:2px;opacity:.85}
+.item.hc{grid-template-columns:24px 96px minmax(0,1fr)}
+.item.hc .ic{width:96px;height:54px}
+.hero h3 img{width:64px;height:36px;border-radius:6px;object-fit:cover}
+.item .meta{grid-column:3;color:var(--dim);font-size:14px}
+.item .rec{grid-column:3;font-size:14px}
 .item.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .item.on .nm{text-decoration:line-through;text-decoration-color:var(--acc)}
 .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
 .tag.new{background:var(--gold);color:#1c0a10}
 .tag.no{border:1px solid var(--dim);color:var(--dim)}
-.tag.free{background:var(--acc);color:#04201c}
+.tag.d5{background:var(--acc);color:#04201c}
 .hero{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
 .hero h3{margin:0;font-size:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hero h3 .ct{margin-left:auto;font-size:15px;color:var(--dim);font-weight:600}
@@ -67,7 +73,8 @@ h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .mini i{display:block;height:100%;background:var(--acc)}
 .empty{color:var(--dim);padding:20px 0}
 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 20px;margin-top:10px;padding:0;list-style:none}
-.parts li{border-bottom:1px solid var(--line);padding:8px 0}
+.parts li{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px}
+.parts .ic{grid-row:1/span 2;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--bg2)}
 .parts b{display:block}
 .parts span{color:var(--dim);font-size:14px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-block:24px 40px;color:var(--dim);font-size:15px}
@@ -90,7 +97,7 @@ dialog .msg{min-height:1.5em;color:var(--dim);font-size:14px;margin:6px 0 0}
       <div class="stats">
         <div class="stat"><b id="sA">0 / 22</b><small>Antique achievement: build 22 different antiques</small><div class="bar"><i id="bA"></i></div></div>
         <div class="stat"><b id="sS">0 / 184</b><small>Souvenirs found</small><div class="bar"><i id="bS"></i></div></div>
-        <div class="stat"><b id="sH">0 / 31</b><small>Heroes with every exclusive souvenir</small><div class="bar"><i id="bH"></i></div></div>
+        <div class="stat"><b id="sH">0 / 31</b><small>Heroes beaten on difficulty 5</small><div class="bar"><i id="bH"></i></div></div>
       </div>
     </div>
   </div>
@@ -101,6 +108,7 @@ dialog .msg{min-height:1.5em;color:var(--dim);font-size:14px;margin:6px 0 0}
   <div class="wrap">
     <a href="#souvenirs" id="tS">Souvenirs</a>
     <a href="#antiques" id="tA">Antiques</a>
+    <a href="#heroes" id="tH">Heroes</a>
     <span class="sp"></span>
     <button type="button" id="exp">Copy progress</button>
     <button type="button" id="imp">Load progress</button>
@@ -122,7 +130,7 @@ dialog .msg{min-height:1.5em;color:var(--dim);font-size:14px;margin:6px 0 0}
   <div id="heroes"></div>
   <div id="sharedBox">
     <h2>Shared souvenirs</h2>
-    <p class="note">These can show up in more than one hero's pool. "Good start" lists heroes that guides name as a strong first pick.</p>
+    <p class="note">These can show up in more than one hero's pool.</p>
     <div class="grid" id="shared"></div>
   </div>
   <p class="empty" id="noS" hidden>No souvenirs match.</p>
@@ -146,13 +154,24 @@ dialog .msg{min-height:1.5em;color:var(--dim);font-size:14px;margin:6px 0 0}
   <ul class="parts" id="parts"></ul>
 </section>
 
+<section id="pH" aria-labelledby="hH" hidden>
+  <h2 id="hH">Heroes</h2>
+  <p class="note">Tick each hero once you have won a run with them on difficulty 5.</p>
+  <div class="tools">
+    <input type="search" id="qH" placeholder="Search heroes" aria-label="Search heroes">
+    <label><input type="checkbox" id="hH2"> Hide beaten</label>
+  </div>
+  <div class="grid" id="hlist"></div>
+  <p class="empty" id="noH" hidden>No heroes match.</p>
+</section>
+
 </div>
 </main>
 
 <footer class="band">
   <div class="wrap">
     <p>Fan-made, not affiliated with Valve. Extends the idea of <a href="https://potatogalaxy.com/antique-checklist">potatogalaxy's antique checklist</a> with souvenirs.</p>
-    <p>Data from <a href="https://midwaymadness.org/souvenirs">midwaymadness.org</a>, <a href="https://midwaymadness.click/souvenirs">midwaymadness.click</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3853959213">a Steam antique guide</a> and <a href="https://teamsmurf.com/midway-of-madness-antiques/">Team Smurf</a>, as of 12 December 2026. Valve has not published official lists. One guide also names a universal souvenir, Goblin's Greed, that the 184-name list leaves out, so it is not on this page.</p>
+    <p>Data from <a href="https://midwaymadness.org/souvenirs">midwaymadness.org</a>, <a href="https://midwaymadness.click/souvenirs">midwaymadness.click</a>, <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3853959213">a Steam antique guide</a> and <a href="https://teamsmurf.com/midway-of-madness-antiques/">Team Smurf</a>, as of 12 December 2026. Hero and item images are Valve's; souvenir icons come from midwaymadness.org. Valve has not published official lists. One guide also names a universal souvenir, Goblin's Greed, that the 184-name list leaves out, so it is not on this page.</p>
   </div>
 </footer>
 
@@ -173,39 +192,39 @@ dialog .msg{min-height:1.5em;color:var(--dim);font-size:14px;margin:6px 0 0}
 <script>
 {
 const HEROES=[
-["Arc Warden",0,"Attunement Core|Blastfire Wraith|Double Bubble|Flux Capacitor"],
-["Axe",0,"Raging Rotor|Bloody Banner|Executioner's Whetstone|Bloody Stew"],
-["Bex & Bogg",1,"Bloated Bilesac|Fertile Wraps|Engorger's Orb|Curse Whistle"],
-["Crystal Maiden",1,"Frosty Locket|Arctic Coat|Miniature Igloo|Chilling Cane"],
-["Dark Seer",1,"Pocket Mirror|Ishkafel's Kaleidoscope|Quantum Knuckles|Damathryx' Belt"],
-["Dawnbreaker",0,"Pulsar Explosion|Gleaming Hammer|Solar Battery|Sunward Armor"],
-["Dazzle",0,"Dezun Charm|Gravedigger's Cloak|Hexbloom Orchid|Nothl Sigil"],
-["Gyrocopter",1,"Napalm Array|Rocket Rig|Wingman's Badge|Aviator's Radio"],
-["Hoodwink",1,"Seed Repeater|Conifer Caltrops|Squirrel Scope|Bandit's Net"],
-["Invoker",0,"Tarak's Triune Orb|Sadron's Fourfold Splinter|Buluphont's Aureal Halo|Gaster's Focusing Lens|Sol Apex Mirror"],
-["Keeper of the Light",0,"Celestial Saddle|Prayer Beads|Sanctified Shroud|Wizard's Staff"],
-["Kez",0,"Kraw's Old Faithful|Resonant Uchigatana|Adept's Talon|Shadowhawk's Charm"],
-["Kunkka",1,"Captain's Wheel|Claddish Cutlass|Sea Legs|Tiny Boat"],
-["Largo",0,"Bottomless Gullet|Frogling Flippers|Stomping Metronome|Swan Song Score"],
-["Legion Commander",1,"Commander's Warhorn|Stonehall Gauntlet|Bronze Legion Emblem|Pyrebrand"],
-["Lina",1,"Splintered Bolt|Brightest Core|Dragon Wings|Smoldering Soul"],
-["Marci",0,"Tempest Wraps|Royal Escort Sash|Springstep Boots|Porter's Gauntlets"],
-["Mars",0,"Colosseum|Legion Standard|Boomstick|Total Rebuke"],
-["Mirana",0,"Moonstrider Saddle|Sunburst Quiver|Starcaller's Sight|Moonlit Fletching"],
-["Muerta",0,"Veilwalker's Shroud|Deadeye Flintlocks|Revenant Charm|Restless Stage"],
-["Oracle",0,"Flameweaver's Spark|Fatespinner's Threads|False Prophet's Manuscripts|Wheel of Fortune"],
-["Snapfire",0,"Autocannon|Dragon Shells|Spread Shooter|Sugarsnaps"],
-["Sniper",0,"Training Scope|Drum Magazine|Sawed-off Barrel|Flak Bombs"],
-["Spirit Breaker",0,"Frenzied Whistle|Heavy Dice|Imperator's Regalia|Planeshifting Gauntlets"],
-["Techies",0,"Spare Coil|Bombastic Ordnance|Cluster Charge|Medic Spring"],
-["Timbersaw",1,"Whirlwind Rig|Warped Saw|Barbed Plate|Lifeline Chain"],
-["Troll Warlord",0,"Rage Band|Hypnotic Salts|Trick Hatchets|Berserker's Kit"],
-["Ursa",0,"Bear Scout's Sash|Rampage Paws|Dirty Claws|Sharp Shredders"],
-["Venomancer",0,"Serpent Locket|Spiteblood Gland|Nesting Urn|Miasma Fang"],
-["Void Spirit",0,"Aether Echoes|Dimensional Blade|Reverberating Gloves|Rift Aid Kit"],
-["Windranger",0,"Scattering Prism|Behemoth's Sinew|Bladed Fletchettes|Sunbreeze Twine"]];
+["Arc Warden","arc_warden","Attunement Core|Blastfire Wraith|Double Bubble|Flux Capacitor"],
+["Axe","axe","Raging Rotor|Bloody Banner|Executioner's Whetstone|Bloody Stew"],
+["Bex & Bogg","bex","Bloated Bilesac|Fertile Wraps|Engorger's Orb|Curse Whistle"],
+["Crystal Maiden","crystal_maiden","Frosty Locket|Arctic Coat|Miniature Igloo|Chilling Cane"],
+["Dark Seer","dark_seer","Pocket Mirror|Ishkafel's Kaleidoscope|Quantum Knuckles|Damathryx' Belt"],
+["Dawnbreaker","dawnbreaker","Pulsar Explosion|Gleaming Hammer|Solar Battery|Sunward Armor"],
+["Dazzle","dazzle","Dezun Charm|Gravedigger's Cloak|Hexbloom Orchid|Nothl Sigil"],
+["Gyrocopter","gyrocopter","Napalm Array|Rocket Rig|Wingman's Badge|Aviator's Radio"],
+["Hoodwink","hoodwink","Seed Repeater|Conifer Caltrops|Squirrel Scope|Bandit's Net"],
+["Invoker","invoker","Tarak's Triune Orb|Sadron's Fourfold Splinter|Buluphont's Aureal Halo|Gaster's Focusing Lens|Sol Apex Mirror"],
+["Keeper of the Light","keeper_of_the_light","Celestial Saddle|Prayer Beads|Sanctified Shroud|Wizard's Staff"],
+["Kez","kez","Kraw's Old Faithful|Resonant Uchigatana|Adept's Talon|Shadowhawk's Charm"],
+["Kunkka","kunkka","Captain's Wheel|Claddish Cutlass|Sea Legs|Tiny Boat"],
+["Largo","largo","Bottomless Gullet|Frogling Flippers|Stomping Metronome|Swan Song Score"],
+["Legion Commander","legion_commander","Commander's Warhorn|Stonehall Gauntlet|Bronze Legion Emblem|Pyrebrand"],
+["Lina","lina","Splintered Bolt|Brightest Core|Dragon Wings|Smoldering Soul"],
+["Marci","marci","Tempest Wraps|Royal Escort Sash|Springstep Boots|Porter's Gauntlets"],
+["Mars","mars","Colosseum|Legion Standard|Boomstick|Total Rebuke"],
+["Mirana","mirana","Moonstrider Saddle|Sunburst Quiver|Starcaller's Sight|Moonlit Fletching"],
+["Muerta","muerta","Veilwalker's Shroud|Deadeye Flintlocks|Revenant Charm|Restless Round"],
+["Oracle","oracle","Flameweaver's Spark|Fatespinner's Threads|False Prophet's Manuscripts|Wheel of Fortune"],
+["Snapfire","snapfire","Autocannon|Dragon Shells|Spread Shooter|Sugarsnaps"],
+["Sniper","sniper","Training Scope|Drum Magazine|Sawed-off Barrel|Flak Bombs"],
+["Spirit Breaker","spirit_breaker","Frenzied Whistle|Heavy Dice|Imperator's Regalia|Planeshifting Gauntlets"],
+["Techies","techies","Spare Coil|Bombastic Ordnance|Cluster Charge|Medic Spring"],
+["Timbersaw","shredder","Whirlwind Rig|Warped Saw|Barbed Plate|Lifeline Chain"],
+["Troll Warlord","troll_warlord","Rage Band|Hypnotic Salts|Trick Hatchets|Berserker's Kit"],
+["Ursa","ursa","Bear Scout's Sash|Rampage Paws|Dirty Claws|Sharp Shredders"],
+["Venomancer","venomancer","Serpent Locket|Spiteblood Gland|Nesting Urn|Miasma Fang"],
+["Void Spirit","void_spirit","Aether Echoes|Dimensional Blade|Reverberating Gloves|Rift Aid Kit"],
+["Windranger","windrunner","Scattering Prism|Behemoth's Sinew|Bladed Fletchettes|Sunbreeze Twine"]];
 const FX={"Commander's Warhorn":"Unlocks the ultimate at level 1","Shopkeeper's Favor":"First two shop rerolls each stage are free"};
-const SHARED=["Admiral's Cutlass","Aggron's Lucky Tibia","Staff of the Scion","Nothl Spear",["Yurnero's Katana","Kez, Troll Warlord"],"Skeletal Grimoire","Rigwarl's Backplate","King's Pincer","Chaotic Sacrifice","Claszureme Cloak","Axe","Grand Magus Staff","Aziyog Scythe","Voodoo Staff","Keen Beacon","Slyrak's Heart","Ultimyr Hellchains","Xin's Flame","Frogling Bell","Frostburn Skull","Gatling Core","Razzil's Midas Tonic",["Gorgon's Gem","Crystal Maiden, Lina"],"Gummy Vitamin","Paragon's Hammer","Calming Mask","Aiushtha's Pendant",["Jaw of the Vile","Gyrocopter, Muerta, Troll Warlord"],"Azwraith's Spear","Flightless Tachi","Fishing Pole",["Olympian Gauntlets","Hoodwink, Muerta"],"Shodo Tanto","Nightsilver Glaive","Nishai Totem","Old Pebble","Lightning General's Hat","Oyo Malt Draught","Explosive Boots","Circlet of the Omniscience","Rune Cache",["Shadow Priest's Chasuble","Axe, Legion Commander"],["Shopkeeper's Favor","all heroes"],"Loomkeeper's Chausses","Side Gunner","Spectral Prowlers","Stormcrafter's Armor","Strygwyr's Tooth","Bright Feather","Phoenix Ash","Snowball from Cobalt","Zaru'Kina Cape","Fundamental Threads","Trample Claws","Unicycle",["Veil of Avernus","Axe, Timbersaw"],"Rizzrak's Saw","Slom Whistle","Ball of Light"].map(s=>Array.isArray(s)?s:[s,""]);
+const SHARED=["Admiral's Cutlass","Aggron's Lucky Tibia","Staff of the Scion","Nothl Spear","Yurnero's Katana","Skeletal Grimoire","Rigwarl's Backplate","King's Pincer","Chaotic Sacrifice","Claszureme Cloak","Axe","Grand Magus Staff","Aziyog Scythe","Voodoo Staff","Keen Beacon","Slyrak's Heart","Ultimyr Hellchains","Xin's Flame","Frogling Bell","Frostburn Skull","Gatling Core","Razzil's Midas Tonic","Gorgon's Gem","Gummy Vitamin","Paragon's Hammer","Calming Mask","Aiushtha's Pendant","Jaw of the Vile","Azwraith's Spear","Flightless Tachi","Fishing Pole","Olympian Gauntlets","Shodo Tanto","Nightsilver Glaive","Nishai Totem","Old Pebble","Lightning General's Hat","Oyo Malt Draught","Explosive Boots","Circlet of the Omniscience","Rune Cache","Shadow Priest's Chasuble","Shopkeeper's Favor","Loomkeeper's Chausses","Side Gunner","Spectral Prowlers","Stormcrafter's Armor","Strygwyr's Tooth","Bright Feather","Phoenix Ash","Snowball from Cobalt","Zaru'Kina Cape","Fundamental Threads","Trample Claws","Unicycle","Veil of Avernus","Rizzrak's Saw","Slom Whistle","Ball of Light"];
 // [name, recipe, effect, new in December]
 const ANT=[
 ["Spell Prism","Quickening Charm + Ultimate Orb","20% lower spell and item cooldowns, stacks with Octarine Core"],
@@ -246,49 +265,63 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch(e){
 const $=id=>document.getElementById(id);
 
 // exclusive souvenirs
-const EX=HEROES.flatMap(([h,,l])=>l.split("|").map(n=>({id:"s:"+slug(n),n,h})));
-const SH=SHARED.map(([n,best])=>({id:"s:"+slug(n),n,best}));
+const EX=HEROES.flatMap(([h,c,l])=>l.split("|").map(n=>({id:"s:"+slug(n),n,h,c})));
+const CDN="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/";
+const hImg=c=>`${CDN}heroes/${c}.png`;
+const LOCAL={"Devil's Will":1,"Vermillion Robe":1};
+const ICON={"Khanda":"angels_demise","Arcanist's Armor":"force_field"};
+const sImg=n=>`<img class="ic" loading="lazy" alt="" src="icons/${slug(n)}.png" data-n="${esc(n)}">`;
+const ph=n=>`<span class="ic ph" aria-hidden="true">${esc(n.split(/[\s-]+/).filter(w=>/^[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0]).join(""))}</span>`;
+const iImg=n=>LOCAL[n]?sImg(n):`<img class="ic" loading="lazy" alt="" src="${CDN}items/${ICON[n]||n.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"_")}.png" data-n="${esc(n)}">`;
+const hid=h=>"h:"+slug(h);
+const SH=SHARED.map(n=>({id:"s:"+slug(n),n}));
 const ALLS=[...EX,...SH];
 $("fH").innerHTML+=HEROES.map(([h])=>`<option value="${esc(h)}">${esc(h)}</option>`).join("");
 
-const card=(id,n,meta,rec,tags="")=>`<label class="item${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" ${got.has(id)?"checked":""}><span class="nm">${esc(n)}${tags}</span>${meta?`<span class="meta">${meta}</span>`:""}${rec?`<span class="rec">${rec}</span>`:""}</label>`;
+const card=(id,n,meta,rec,tags="",img="",cls="")=>`<label class="item${cls}${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" ${got.has(id)?"checked":""}>${img}<span class="nm">${esc(n)}${tags}</span>${meta?`<span class="meta">${meta}</span>`:""}${rec?`<span class="rec">${rec}</span>`:""}</label>`;
 
 function drawS(){
   const q=$("qS").value.trim().toLowerCase(),fh=$("fH").value,ft=$("fT").value,hide=$("hS2").checked;
   const keep=o=>!(hide&&got.has(o.id));
   let shown=0;
-  $("heroes").innerHTML=ft==="s"?"":HEROES.filter(([h])=>!fh||h===fh).map(([h,free,l])=>{
+  $("heroes").innerHTML=ft==="s"?"":HEROES.filter(([h])=>!fh||h===fh).map(([h,c,l])=>{
     const all=EX.filter(o=>o.h===h);
     const hitH=h.toLowerCase().includes(q);
     const items=all.filter(o=>keep(o)&&(!q||hitH||o.n.toLowerCase().includes(q)));
     if(!items.length)return"";
     shown+=items.length;
     const n=all.filter(o=>got.has(o.id)).length;
-    return`<div class="hero${n===all.length?" done":""}"><h3>${esc(h)}${free?'<span class="tag free">Free</span>':""}<span class="ct">${n} / ${all.length}</span></h3><div class="mini"><i style="width:${n/all.length*100}%"></i></div><div class="grid">${items.map(o=>card(o.id,o.n,FX[o.n]?esc(FX[o.n]):"")).join("")}</div></div>`;
+    return`<div class="hero${n===all.length?" done":""}"><h3><img src="${hImg(c)}" alt="" loading="lazy"><span class="hn">${esc(h)}</span>${got.has(hid(h))?'<span class="tag d5">Difficulty 5</span>':""}<span class="ct">${n} / ${all.length}</span></h3><div class="mini"><i style="width:${n/all.length*100}%"></i></div><div class="grid">${items.map(o=>card(o.id,o.n,FX[o.n]?esc(FX[o.n]):"","","",sImg(o.n))).join("")}</div></div>`;
   }).join("");
-  const sh=ft==="x"?[]:SH.filter(o=>keep(o)&&(!q||o.n.toLowerCase().includes(q)||o.best.toLowerCase().includes(q)));
+  const sh=ft==="x"?[]:SH.filter(o=>keep(o)&&(!q||o.n.toLowerCase().includes(q)));
   shown+=sh.length;
   $("sharedBox").hidden=!sh.length;
-  $("shared").innerHTML=sh.map(o=>card(o.id,o.n,[FX[o.n],o.best&&o.best!=="all heroes"?"Good start: "+o.best:o.best?"Every hero":""].filter(Boolean).map(esc).join(" · "))).join("");
+  $("shared").innerHTML=sh.map(o=>card(o.id,o.n,FX[o.n]?esc(FX[o.n]):"","","",sImg(o.n))).join("");
   $("noS").hidden=shown>0;
 }
 function drawA(){
   const q=$("qA").value.trim().toLowerCase(),hide=$("hA2").checked,nw=$("oN").checked;
   const list=ANT.filter(([n,r,e,f])=>(!q||(n+" "+r).toLowerCase().includes(q))&&!(hide&&got.has("a:"+slug(n)))&&(!nw||f));
-  $("ants").innerHTML=list.map(([n,r,e,f])=>card("a:"+slug(n),n,esc(e),esc(r),f?'<span class="tag new">New</span>':"")).join("");
+  $("ants").innerHTML=list.map(([n,r,e,f])=>card("a:"+slug(n),n,esc(e),esc(r),f?'<span class="tag new">New</span>':"",iImg(n))).join("");
   $("noA").hidden=list.length>0;
-  $("old").innerHTML=OLD.map(([n,r,e])=>card("a:"+slug(n),n,esc(e),esc(r),'<span class="tag no">Doesn\'t count</span>')).join("");
-  $("parts").innerHTML=PARTS.map(([n,r,f])=>`<li><b>${esc(n)}</b><span>${esc(r)} · for ${esc(f)}</span></li>`).join("");
+  $("old").innerHTML=OLD.map(([n,r,e])=>card("a:"+slug(n),n,esc(e),esc(r),'<span class="tag no">Doesn\'t count</span>',iImg(n))).join("");
+  $("parts").innerHTML=PARTS.map(([n,r,f])=>`<li>${iImg(n).replace('class="ic','class="ic pi')}<b>${esc(n)}</b><span>${esc(r)} · for ${esc(f)}</span></li>`).join("");
+}
+function drawH(){
+  const q=$("qH").value.trim().toLowerCase(),hide=$("hH2").checked;
+  const list=HEROES.filter(([h])=>(!q||h.toLowerCase().includes(q))&&!(hide&&got.has(hid(h))));
+  $("hlist").innerHTML=list.map(([h,c])=>card(hid(h),h,"Beat difficulty 5","","",`<img class="ic" loading="lazy" alt="" src="${hImg(c)}">`," hc")).join("");
+  $("noH").hidden=list.length>0;
 }
 function stats(){
   const a=ANT.filter(([n])=>got.has("a:"+slug(n))).length;
   const s=ALLS.filter(o=>got.has(o.id)).length;
-  const h=HEROES.filter(([hh])=>EX.filter(o=>o.h===hh).every(o=>got.has(o.id))).length;
+  const h=HEROES.filter(([hh])=>got.has(hid(hh))).length;
   $("sA").textContent=`${a} / 22`;$("bA").style.width=Math.min(a/22,1)*100+"%";
   $("sS").textContent=`${s} / ${ALLS.length}`;$("bS").style.width=s/ALLS.length*100+"%";
   $("sH").textContent=`${h} / ${HEROES.length}`;$("bH").style.width=h/HEROES.length*100+"%";
 }
-const draw=()=>{drawS();drawA();stats()};
+const draw=()=>{drawS();drawA();drawH();stats()};
 
 document.addEventListener("change",e=>{
   const it=e.target.closest(".item");if(!it)return;
@@ -297,13 +330,14 @@ document.addEventListener("change",e=>{
   save();
   // update in place so focus stays; redraw only when hiding
   it.classList.toggle("on",e.target.checked);
+  if(id.startsWith("h:")){stats();drawS();if($("hH2").checked)drawH();return}
   if($("hS2").checked||$("hA2").checked)draw();else{
     stats();refreshHero(it);
   }
 });
 function refreshHero(it){
   const box=it.closest(".hero");if(!box)return;
-  const h=box.querySelector("h3").firstChild.textContent;
+  const h=box.querySelector(".hn").textContent;
   const all=EX.filter(o=>o.h===h),n=all.filter(o=>got.has(o.id)).length;
   box.querySelector(".ct").textContent=`${n} / ${all.length}`;
   box.querySelector(".mini i").style.width=n/all.length*100+"%";
@@ -311,11 +345,13 @@ function refreshHero(it){
 }
 ["qS","fH","fT","hS2"].forEach(i=>$(i).addEventListener("input",drawS));
 ["qA","hA2","oN"].forEach(i=>$(i).addEventListener("input",drawA));
+["qH","hH2"].forEach(i=>$(i).addEventListener("input",drawH));
+// a missing icon becomes a letter badge
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.n&&!t.dataset.f){t.dataset.f=1;t.outerHTML=ph(t.dataset.n)}},true);
 
 function route(){
-  const a=location.hash==="#antiques";
-  $("pA").hidden=!a;$("pS").hidden=a;
-  a?($("tA").setAttribute("aria-current","page"),$("tS").removeAttribute("aria-current")):($("tS").setAttribute("aria-current","page"),$("tA").removeAttribute("aria-current"));
+  const v={"#antiques":"A","#heroes":"H"}[location.hash]||"S";
+  for(const k of "SAH"){$("p"+k).hidden=k!==v;k===v?$("t"+k).setAttribute("aria-current","page"):$("t"+k).removeAttribute("aria-current")}
 }
 addEventListener("hashchange",route);
 
