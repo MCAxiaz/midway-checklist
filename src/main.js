@@ -183,6 +183,11 @@ addEventListener("pointerdown",e=>{
 // a finger that moves is scrolling, not holding
 addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>10)clearTimeout(hold)},{capture:true});
 for(const t of["pointerup","pointercancel"])addEventListener(t,()=>clearTimeout(hold),{capture:true});
+// while the panel is open, only its own content scrolls: a touch on the backdrop, on a panel too short to scroll, or the rest of the hold that opened it, must not drag the page
+// (the page also stops scrolling while the panel is open, but some phone browsers still let a touch drag it)
+addEventListener("touchmove",e=>{if(e.cancelable&&sheet.open&&(e.target===sheet||!sheet.contains(e.target)||sheetB.scrollHeight<=sheetB.clientHeight))e.preventDefault()},{capture:true,passive:false});
+// a page that starts scrolling during the hold cancels it
+addEventListener("scroll",()=>{if(!held)clearTimeout(hold)},{capture:true,passive:true});
 addEventListener("keydown",()=>{touch=false},{capture:true});
 // the click that ends a hold must not also tick the item
 document.addEventListener("click",e=>{
@@ -193,13 +198,13 @@ document.addEventListener("click",e=>{
 document.addEventListener("contextmenu",e=>{if(touch&&e.target.closest(TIPS))e.preventDefault()});
 document.addEventListener("mouseover",e=>{if(touch)return;const it=e.target.closest(TIPS);it?showTip(it):hideTip()});
 document.addEventListener("focusin",e=>{const it=!touch&&e.target.closest(TIPS);it?showTip(it,true):hideTip()});
-const sheet=$("sheet");
+const sheet=$("sheet"),sheetB=$("sheetB");
 function openSheet(it){
   hideTip();
   // the name goes in the panel's top bar, beside the close button
   const h=tipHtml(it.dataset.id,!!it.closest("#collection")),m=/^<b>(.*?)<\/b>/.exec(h);
   $("sheetT").innerHTML=m?m[1]:"";$("sheetB").innerHTML=m?h.slice(m[0].length):h;
-  sheet.showModal();sheet.scrollTop=0;
+  sheet.showModal();sheetB.scrollTop=0;
 }
 $("sheetX").addEventListener("click",()=>sheet.close());
 // a tap on the dimmed page around the panel closes it
@@ -258,22 +263,35 @@ addEventListener("hashchange",()=>show(fromHash(),false));
 // a missing icon becomes a letter badge
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.n&&!t.dataset.f){t.dataset.f=1;t.outerHTML=ph(t.dataset.n)}},true);
 
-// copy / load progress
+// export / import progress
 const dlg=$("dlg");
+// Import stays disabled until the box has a code
+function okState(){const e=!$("dX").value.trim();$("dOk").disabled=e;$("dOk").title=e?"Enter a progress code first":""}
+$("dX").addEventListener("input",okState);
 let mode="";
 function open(m){
   mode=m;$("dM").textContent="";
-  if(m==="x"){$("dT").textContent="Copy progress";$("dN").hidden=true;$("dX").value=btoa(unescape(encodeURIComponent(JSON.stringify([...got]))));$("dX").readOnly=true;$("dCopy").hidden=false;$("dOk").hidden=true}
-  else{$("dT").textContent="Load progress";$("dN").hidden=false;$("dN").textContent="Paste a progress code. It replaces what is ticked now.";$("dX").value="";$("dX").readOnly=false;$("dCopy").hidden=true;$("dOk").hidden=false}
+  if(m==="x"){$("dT").textContent="Export progress";$("dX").value=btoa(unescape(encodeURIComponent(JSON.stringify([...got]))));$("dX").readOnly=true;$("dCopy").hidden=false;$("dPaste").hidden=true;$("dOk").hidden=true}
+  else{$("dT").textContent="Import progress";$("dX").value="";$("dX").readOnly=false;$("dCopy").hidden=true;$("dPaste").hidden=false;$("dOk").hidden=false;
+    const can=!!navigator.clipboard?.readText;$("dPaste").disabled=!can;$("dPaste").title=can?"Paste":"Pasting needs the site's HTTPS address";okState()}
   dlg.showModal();
+  // on import, start on Paste rather than the text box, so phones don't open the keyboard
+  if(m==="i")($("dPaste").disabled?$("dC"):$("dPaste")).focus();
 }
 $("exp").addEventListener("click",()=>open("x"));
 $("imp").addEventListener("click",()=>open("i"));
 $("dC").addEventListener("click",()=>dlg.close());
-$("dCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("dX").value);$("dM").textContent="Copied."}catch(e){$("dX").select();$("dM").textContent="Copy failed. Select the code and copy it by hand."}});
+// the clipboard API needs HTTPS; on a plain HTTP page (such as a local test server) fall back to copying the selected text
+$("dCopy").addEventListener("click",async()=>{const x=$("dX");let ok=false;
+  try{await navigator.clipboard.writeText(x.value);ok=true}catch(e){x.focus();x.select();x.setSelectionRange(0,x.value.length);try{ok=document.execCommand("copy")}catch(e2){}}
+  $("dM").textContent=ok?"Copied.":"Copy failed. Select the code and copy it by hand."});
+// reading the clipboard also needs HTTPS, and the browser may ask for permission first
+$("dPaste").addEventListener("click",async()=>{
+  try{const t=(await navigator.clipboard.readText()).trim();if(!t)throw 0;$("dX").value=t;$("dM").textContent="";okState();$("dOk").focus()}
+  catch(e){$("dM").textContent="Paste failed. Paste the code into the box by hand."}});
 $("dOk").addEventListener("click",()=>{
   try{const arr=JSON.parse(decodeURIComponent(escape(atob($("dX").value.trim()))));if(!Array.isArray(arr))throw 0;got=new Set(arr.filter(x=>typeof x==="string"));save();draw();dlg.close()}
-  catch(e){$("dM").textContent="That code isn't valid. Paste the full code from Copy progress."}
+  catch(e){$("dM").textContent="That code isn't valid. Paste the full code from Export progress."}
 });
 
 show(fromHash(),false);draw();

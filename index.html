@@ -14,11 +14,11 @@
 <header>
   <div class="tent band">
     <div class="wrap">
-      <h1>Midway of Madness collection</h1>
+      <h1>Midway of Madness Collection</h1>
       <div class="stats">
-        <div class="stat"><b id="sA"><span class="n">0</span> / 22</b><small>Antique achievement</small><div class="bar"><i id="bA"></i></div></div>
-        <div class="stat"><b id="sS"><span class="n">0</span> / 184</b><small>Souvenirs found</small><div class="bar"><i id="bS"></i></div></div>
-        <div class="stat"><b id="sH"><span class="n">0</span> / 31</b><small>Heroes beaten on difficulty 5</small><div class="bar"><i id="bH"></i></div></div>
+        <div class="stat"><b id="sA"><span class="n">0</span> / 22</b><small><span class="lg">Antiques found</span><span class="sm" aria-hidden="true">Antiques</span></small><div class="bar"><i id="bA"></i></div></div>
+        <div class="stat"><b id="sS"><span class="n">0</span> / 184</b><small><span class="lg">Souvenirs found</span><span class="sm" aria-hidden="true">Souvenirs</span></small><div class="bar"><i id="bS"></i></div></div>
+        <div class="stat"><b id="sH"><span class="n">0</span> / 31</b><small><span class="lg">Heroes beaten on difficulty 5</span><span class="sm" aria-hidden="true">Heroes</span></small><div class="bar"><i id="bH"></i></div></div>
       </div>
     </div>
   </div>
@@ -32,8 +32,8 @@
       <button type="button" role="tab" id="tH" aria-controls="heroes" aria-selected="false" tabindex="-1">Heroes</button>
     </div>
     <span class="sp"></span>
-    <button type="button" id="exp">Copy progress</button>
-    <button type="button" id="imp">Load progress</button>
+    <button type="button" id="exp" aria-label="Export progress">Export<span class="lg"> progress</span></button>
+    <button type="button" id="imp" aria-label="Import progress">Import<span class="lg"> progress</span></button>
   </div>
 </nav>
 
@@ -41,7 +41,7 @@
 <div class="wrap">
 
 <section id="collection" role="tabpanel" aria-labelledby="tC">
-  <div class="phd"><h2 id="hC">Collection</h2><div class="ctl"><input type="search" class="find" id="qC" placeholder="Search items or heroes" aria-label="Search antiques, parts, souvenirs, recipe items or heroes"><label class="hide"><input type="checkbox" id="mC"> Hide collected</label></div></div>
+  <div class="phd"><h2 id="hC">Collection</h2><div class="ctl"><input type="search" class="find" id="qC" placeholder="Search antiques, souvenirs, or heroes" aria-label="Search antiques, parts, souvenirs, recipe items or heroes"><label class="hide"><input type="checkbox" role="switch" id="mC"> Hide collected</label></div></div>
   <h3 class="gg">Antiques <span class="ct" id="cA"></span></h3>
   <div class="tiles" id="oA"></div>
   <h4 class="gh">Parts</h4>
@@ -54,7 +54,7 @@
 </section>
 
 <section id="heroes" role="tabpanel" aria-labelledby="tH" hidden>
-  <div class="phd"><h2 id="hH">Heroes</h2><label class="hide"><input type="checkbox" id="mH"> Hide collected</label></div>
+  <div class="phd"><h2 id="hH">Heroes</h2><label class="hide"><input type="checkbox" role="switch" id="mH"> Hide collected</label></div>
   <div id="pick" role="group" aria-label="Pick a hero"></div>
   <div class="hero" id="hp"></div>
 </section>
@@ -78,13 +78,14 @@
 <dialog id="dlg" aria-labelledby="dT">
   <form method="dialog" id="dF">
     <h3 id="dT" style="margin-top:0">Progress</h3>
-    <p class="note" id="dN"></p>
     <textarea id="dX" aria-label="Progress code"></textarea>
     <p class="msg" id="dM" role="status"></p>
     <div class="row">
       <button type="button" id="dC">Cancel</button>
-      <button type="button" id="dCopy">Copy</button>
-      <button type="button" class="primary" id="dOk">Load</button>
+      <!-- copy and paste icons: Lucide (lucide.dev, ISC licence) -->
+      <button type="button" class="icb" id="dCopy" aria-label="Copy" title="Copy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+      <button type="button" class="icb" id="dPaste" aria-label="Paste"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+      <button type="button" class="primary" id="dOk">Import</button>
     </div>
   </form>
 </dialog>

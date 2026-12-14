@@ -1,4 +1,4 @@
-# Midway of Madness collection
+# Midway of Madness Collection
 
 A fan-made checklist for the Dota 2 Midway of Madness mode (Dark Carnival). It tracks every antique and all 184 souvenirs, hero by hero, and saves progress in the browser.
 
@@ -19,6 +19,7 @@ It extends the idea of [potatogalaxy's antique checklist](https://potatogalaxy.c
     - `souvenirs/hero/<hero>/`: each hero's own souvenirs
     - `ui/`: the cast range, area of effect, cooldown, mana cost and gold icons in antique tooltips
 - `public/favicon.svg` and `public/apple-touch-icon.png`: the site icon
+- The copy and paste icons in the progress dialog are inline SVG in `index.html`, from [Lucide](https://lucide.dev) under the ISC licence
 
 ## Build
 
