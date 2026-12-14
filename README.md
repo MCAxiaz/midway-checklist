@@ -4,4 +4,24 @@ A fan-made checklist for the Dota 2 Midway of Madness mode (Dark Carnival). It t
 
 It extends the idea of [potatogalaxy's antique checklist](https://potatogalaxy.com/antique-checklist) with souvenirs. Not affiliated with Valve.
 
-The page is one file, `index.html`, with no build step.
+## Files
+
+- `index.html`: the page markup
+- `src/main.js`: the page code
+- `src/data.js`: heroes, souvenirs, antiques and who can be offered what
+- `src/style.css`: the styles
+- `public/icons/`: local item icons
+    - `antiques/`: antiques that have no icon on the Dota 2 CDN
+    - `souvenirs/shared/`: souvenirs that any hero can be offered
+    - `souvenirs/hero/<hero>/`: each hero's own souvenirs
+
+## Build
+
+[Vite](https://vite.dev) builds a minified copy of the site into `dist/`. It needs Node.js 24.
+
+1. Run `npm install` to install Vite
+2. Run `npm run dev` to serve the page with live reload at http://localhost:5173
+3. Run `npm run build` to build the site into `dist/`
+4. Run `npm run preview` to serve the built site at http://localhost:4173
+
+Each push to `main` runs `.github/workflows/pages.yml`, which builds the site and deploys `dist/` to GitHub Pages.

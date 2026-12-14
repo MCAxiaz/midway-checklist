@@ -1,0 +1,146 @@
+:root{color-scheme:dark;--bg:#1c0a10;--bg2:#2a1018;--card:#33141d;--line:#4d2230;--ink:#f6ead8;--dim:#c9b29f;--red:#c8243a;--cream:#f3e2c2;--on-acc:#04201c;--acc:#41d6c3;--gold:#e8b64c}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--on-acc:#fff;--acc:#0b7f72;--gold:#8a5a00}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--on-acc:#fff;--acc:#0b7f72;--gold:#8a5a00}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:repeating-linear-gradient(90deg,#9e1a2c 0 48px,#f3e2c2 48px 96px);position:relative;padding:0}
+header .tent{background:linear-gradient(180deg,rgba(28,10,16,.15),rgba(28,10,16,.9) 70%,#1c0a10);padding-block:clamp(36px,6vw,72px) 28px}
+header svg.scallop{display:block;width:100%;height:22px}
+h1{font:400 clamp(32px,6vw,52px)/1.05 Rye,Georgia,serif;margin:0;color:#f6ead8;text-shadow:0 3px 0 #5a0d1a}
+header p{color:#f3e2c2;margin:10px 0 0;max-width:62ch}
+header a{color:#7fefe0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.stat{background:rgba(28,10,16,.85);border:1px solid #5b2634;border-radius:12px;padding:14px 16px;color:#f6ead8}
+/* counts use Barlow, which has fixed-width digits, so the count keeps its width as it changes */
+.stat b{font:700 34px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f6ead8}
+.stat small{display:block;color:#d9c1ab;font-size:14px;margin-top:4px}
+.bar{height:10px;border-radius:5px;background:#4a1d28;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#41d6c3;transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-block:8px}
+nav.tabs [role=tablist]{display:flex;gap:4px}
+nav.tabs [role=tab]{background:none;border:0;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs [role=tab][aria-selected=true]{background:var(--red);color:#fff}
+nav.tabs .sp{flex:1}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px}
+.tools input[type=search],.tools select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.tools input[type=search]{flex:1 1 220px}
+.tools label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+section[hidden]{display:none}
+h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
+.note{color:var(--dim);font-size:15px;max-width:75ch;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.item{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.item input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.item:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.item .nm{font-weight:700;grid-column:2}
+.item.part{cursor:default}
+.item .ic{grid-column:1;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:1px solid var(--line)}
+.item .ph{display:grid;place-items:center;font-weight:700;color:var(--dim);font-size:15px}
+.hero h3 img{width:64px;height:36px;border-radius:6px;object-fit:cover}
+.hero{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.hero h3{margin:0;font-size:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero h3 .ct{margin-left:auto;font-size:15px;color:var(--dim);font-weight:600}
+.hero .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:10px}
+.hero .item{padding:10px 12px}
+.mini{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--acc)}
+.empty{color:var(--dim);padding:20px 0}
+.tiles>.empty,.gh+.empty,.gg+.empty{padding:4px 0 0;margin:0;grid-column:1/-1}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 20px;margin-top:10px;padding:0;list-style:none}
+.parts li{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px}
+.parts .ic{grid-row:1/span 2;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--bg2)}
+.parts b{display:block}
+.parts span{color:var(--dim);font-size:14px}
+#tip{position:fixed;z-index:20;max-width:min(360px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;font-size:15px;line-height:1.45}
+#tip[hidden]{display:none}
+#tip.fade{animation:tipin .12s ease-out}
+@keyframes tipin{from{opacity:0}}
+/* short colour and border changes when an item, tab or hero changes state */
+.t .ic,.pk img,.item .ic{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out}
+.item{transition:border-color .15s ease-out,box-shadow .15s ease-out}
+button,nav.tabs [role=tab]{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
+#tip b{display:block;margin-bottom:4px}
+#tip small{display:block;color:var(--dim);margin-top:6px;font-size:14px}
+#tip .path{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#tip .or{color:var(--dim);font-size:14px;margin:6px 0}
+#tip .c{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:3px 8px 3px 3px;font-size:14px}
+#tip .c img{width:28px;height:20px;border-radius:4px;object-fit:cover}
+#tip .sub{margin:0 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
+/* the part being hovered, inside the antique's build path: accent outline and bold text, not colour alone */
+#tip .c.mk{box-shadow:0 0 0 2px var(--acc);font-weight:700}
+#tip .sub.mk{border-left-color:var(--acc)}
+#tip .tree{margin-top:8px}
+#tip .tree>.sub{align-self:stretch}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-block:24px 40px;color:var(--dim);font-size:15px}
+footer a,main a{color:var(--acc)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
+.primary{background:var(--red);color:#fff;border-color:var(--red)}
+/* .gg: a group (Antiques, Souvenirs); .gh: a section inside a group */
+.gg,.gh{display:flex;align-items:baseline;gap:10px}
+.gg{margin:22px 0 0;font-size:22px}
+.gh{margin:18px 0 0;font-size:17px}
+.gg .ct,.gh .ct{color:var(--dim);font-size:15px;font-weight:600}
+/* a divider above every section after the first, on both tabs */
+.gg:not(:first-of-type){margin-top:32px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.t{position:relative;display:block;width:48px;height:48px;border-radius:8px;cursor:pointer;flex:none}
+.t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.t .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:2px solid var(--line);filter:grayscale(1);opacity:.6;font-weight:700;color:var(--dim);font-size:15px}
+.t.on .ic{filter:none;opacity:1;border-color:var(--acc)}
+/* completion marker, the same for antiques, souvenirs and heroes: grey and faded until done, then full colour with a teal border */
+.item:not(.part):not(.on) .ic,.pk:not(.d5) img{filter:grayscale(1);opacity:.6}
+.item.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.t:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+/* hero souvenir boxes: every box has room for the most souvenirs any hero has (--n, set from the data), so columns line up */
+#oX{display:block;--w:calc(80px + var(--n,4) * 52px)}
+.xa{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;margin-top:10px}
+.xa+.xa{margin-top:18px}
+.xa>img{width:24px;height:24px;flex:none;margin-top:14px}
+.xg{flex:1 1 var(--w);display:grid;grid-template-columns:repeat(auto-fill,var(--w));gap:6px}
+.hx{display:grid;grid-template-columns:56px 6px repeat(var(--n,4),48px);gap:4px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.hx>img{width:56px;height:32px;border-radius:5px;object-fit:cover}
+/* divider between the hero portrait and its souvenirs */
+.hx::after{content:"";grid-row:1;grid-column:2;justify-self:center;align-self:stretch;width:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.att{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.att>img{width:24px;height:24px;flex:none}
+.picker{display:flex;flex-wrap:wrap;gap:6px}
+/* hero tiles: like collection tiles, the image carries the only border (teal when beaten); the button frame stays transparent */
+.pk,.pk:hover{position:relative;display:block;width:auto;min-height:0;padding:3px;border:0;border-radius:8px;background:none}
+.pk img{display:block;width:64px;height:36px;border-radius:6px;object-fit:cover;border:2px solid var(--line)}
+.pk.d5 img{border-color:var(--acc)}
+/* selected hero: a bar under the tile, so it never adds a second frame around the image border */
+.pk[aria-pressed=true]::before{content:"";position:absolute;left:6px;right:6px;bottom:-3px;height:3px;border-radius:2px;background:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hp{margin-top:18px}
+.phd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:28px 0 6px}
+.phd h2{margin:0}
+.hide{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.hide input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+#hp h3 img{width:96px;height:54px;border-radius:8px;object-fit:cover}
+#hp h3 .hn{font:400 26px/1.1 Rye,Georgia,serif}
+/* hero card: the portrait shows the completion state like the picker; the pill button sets it */
+#hp h3 img{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out;border:2px solid var(--line)}
+#hp h3 img:not(.d5){filter:grayscale(1);opacity:.6}
+#hp h3 img.d5{border-color:var(--acc)}
+.d5b{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 14px 6px 10px;border:2px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:700;color:var(--dim)}
+.d5b:hover{border-color:var(--acc);color:var(--ink)}
+.d5b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.d5b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.d5b[aria-pressed=true] svg{fill:currentColor}
+#tip .who{display:flex;flex-wrap:wrap;gap:4px}
+#tip .who img{width:32px;height:18px;border-radius:3px;object-fit:cover}
+#tip .lab{color:var(--dim);font-size:13px;font-weight:700;margin:8px 0 4px}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
