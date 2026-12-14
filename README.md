@@ -10,10 +10,14 @@ It extends the idea of [potatogalaxy's antique checklist](https://potatogalaxy.c
 - `src/main.js`: the page code
 - `src/data.js`: heroes, souvenirs, antiques and who can be offered what
 - `src/style.css`: the styles
-- `public/icons/`: local item icons
-    - `antiques/`: antiques that have no icon on the Dota 2 CDN
+- `public/icons/`: every image the page shows, in WebP
+    - `heroes/`: hero portraits
+    - `attributes/`: primary attribute icons
+    - `antiques/`: antiques and antique parts
+    - `items/`: Dota items used in antique recipes
     - `souvenirs/shared/`: souvenirs that any hero can be offered
     - `souvenirs/hero/<hero>/`: each hero's own souvenirs
+- `public/favicon.svg` and `public/apple-touch-icon.png`: the site icon
 
 ## Build
 

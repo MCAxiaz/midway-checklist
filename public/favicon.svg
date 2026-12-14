@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a carnival tent in the site's red and cream, with a teal pennant -->
+  <path d="M32 6v8" stroke="#f3e2c2" stroke-width="3" stroke-linecap="round"/>
+  <path d="M33 6l12 4-12 4z" fill="#41d6c3"/>
+  <path d="M32 14L4 40h56z" fill="#c8243a"/>
+  <path d="M32 14L18 40h10zM32 14l4 26h10z" fill="#f3e2c2"/>
+  <path d="M8 40h48v18H8z" fill="#c8243a"/>
+  <path d="M15 40h8v18h-8zM41 40h8v18h-8z" fill="#f3e2c2"/>
+  <path d="M26 58V48a6 6 0 0 1 12 0v10z" fill="#1c0a10"/>
+</svg>

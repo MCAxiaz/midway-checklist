@@ -1,5 +1,5 @@
 import "./style.css";
-import {HEROES,EFF,COMP,SHARED,SPOOL,POOL,NOTE,ANT,PARTS,LOCAL,ICON,ATTR} from "./data.js";
+import {HEROES,EFF,SHARED,SPOOL,POOL,NOTE,ANT,PARTS,ATTR} from "./data.js";
 
 const KEY="midway-checklist-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10,14 +10,17 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch(e){
 const $=id=>document.getElementById(id);
 
 // exclusive souvenirs
-const EX=HEROES.flatMap(([h,c,l])=>l.split("|").map(n=>({id:"s:"+slug(n),n,h,c})));
-const CDN="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/";
-const hImg=c=>`${CDN}heroes/${c}.png`;
-// local icons: public/icons/antiques, public/icons/souvenirs/shared and public/icons/souvenirs/hero/<hero>
-const IDIR=Object.fromEntries([...Object.keys(LOCAL).map(n=>[n,"antiques"]),...SHARED.map(n=>[n,"souvenirs/shared"]),...HEROES.flatMap(([h,,l])=>l.split("|").map(n=>[n,"souvenirs/hero/"+slug(h)]))]);
-const sImg=n=>`<img class="ic" loading="lazy" alt="" src="icons/${IDIR[n]}/${slug(n)}.png" data-n="${esc(n)}">`;
-const ph=n=>`<span class="ic ph" aria-hidden="true">${esc(n.split(/[\s-]+/).filter(w=>/^[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0]).join(""))}</span>`;
-const iImg=n=>LOCAL[n]?sImg(n):`<img class="ic" loading="lazy" alt="" src="${CDN}items/${ICON[n]||n.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"_")}.png" data-n="${esc(n)}">`;
+const EX=HEROES.flatMap(([h,l])=>l.split("|").map(n=>({id:"s:"+slug(n),n,h})));
+// icons, all served from public/icons:
+// heroes/<hero>, attributes/<attribute>, antiques/<antique or part>, items/<Dota item>,
+// souvenirs/shared/<souvenir> and souvenirs/hero/<hero>/<souvenir>
+const icon=p=>`icons/${p}.webp`;
+const hImg=h=>icon("heroes/"+slug(h));
+const aImg=k=>icon("attributes/"+k);
+const ANTN=new Set([...ANT.map(a=>a[0]),...Object.keys(PARTS)]);
+const IDIR=Object.fromEntries([...SHARED.map(n=>[n,"souvenirs/shared"]),...HEROES.flatMap(([h,l])=>l.split("|").map(n=>[n,"souvenirs/hero/"+slug(h)]))]);
+const sImg=n=>`<img class="ic" loading="lazy" alt="" src="${icon(IDIR[n]+"/"+slug(n))}" data-n="${esc(n)}">`;
+const iImg=n=>`<img class="ic" loading="lazy" alt="" src="${icon((ANTN.has(n)?"antiques/":"items/")+slug(n))}" data-n="${esc(n)}">`;
 const hid=h=>"h:"+slug(h);
 const SH=SHARED.map(n=>({id:"s:"+slug(n),n}));
 const ALLS=[...EX,...SH];
@@ -35,7 +38,7 @@ const n0=ids=>ids.filter(i=>got.has(i)).length;
 let cur=HN[0];
 try{const s=localStorage.getItem(KEY+":hero");if(HI[s])cur=s}catch(e){}
 
-$("oX").style.setProperty("--n",Math.max(...HEROES.map(x=>x[2].split("|").length)));
+$("oX").style.setProperty("--n",Math.max(...HEROES.map(x=>x[1].split("|").length)));
 function drawC(){
   stale.C=false;
   const ok=id=>!(hideH&&got.has(id));
@@ -47,10 +50,10 @@ function drawC(){
   // one row per primary attribute, like the hero picker
   $("oX").innerHTML=ATTR.map(([t,k,hs])=>{
     const boxes=hs.map(h=>{
-      const c=HEROES.find(x=>x[0]===h)[1],l=EX.filter(o=>o.h===h&&ok(o.id));nx+=l.length;
-      return l.length?`<div class="hx" data-hx="${esc(h)}"><img src="${hImg(c)}" alt="${esc(h)}" title="${esc(h)}" loading="lazy">${l.map(o=>tile(o.id,o.n,sImg(o.n))).join("")}</div>`:"";
+      const l=EX.filter(o=>o.h===h&&ok(o.id));nx+=l.length;
+      return l.length?`<div class="hx" data-hx="${esc(h)}"><img src="${hImg(h)}" alt="${esc(h)}" title="${esc(h)}" loading="lazy">${l.map(o=>tile(o.id,o.n,sImg(o.n))).join("")}</div>`:"";
     }).join("");
-    return boxes?`<div class="xa" role="group" aria-label="${t}"><img src="${CDN}icons/hero_${k}.png" alt="${t}" title="${t}"><div class="xg">${boxes}</div></div>`:"";
+    return boxes?`<div class="xa" role="group" aria-label="${t}"><img src="${aImg(k)}" alt="${t}" title="${t}"><div class="xg">${boxes}</div></div>`:"";
   }).join("");
   for(const[k,n]of[["oA",a.length],["oS",s.length],["oX",nx]])if(!n)$(k).innerHTML='<p class="empty">All collected.</p>';
   countsC();
@@ -62,17 +65,17 @@ function countsC(){
   $("cV").textContent=`${n0(ALLS.map(o=>o.id))} / ${ALLS.length}`;
 }
 function drawPick(){
-  const pk=([h,c])=>{
+  const pk=h=>{
     const d5=got.has(hid(h));
-    return`<button type="button" class="pk${d5?" d5":""}" data-pk="${esc(h)}" aria-pressed="${h===cur}" title="${esc(h)}"><img src="${hImg(c)}" alt="${esc(h)}${d5?", beaten on difficulty 5":""}" loading="lazy"></button>`;
+    return`<button type="button" class="pk${d5?" d5":""}" data-pk="${esc(h)}" aria-pressed="${h===cur}" title="${esc(h)}"><img src="${hImg(h)}" alt="${esc(h)}${d5?", beaten on difficulty 5":""}" loading="lazy"></button>`;
   };
-  $("pick").innerHTML=ATTR.map(([t,k,l])=>`<div class="att" role="group" aria-label="${t}"><img src="${CDN}icons/hero_${k}.png" alt="${t}" title="${t}"><div class="picker">${l.map(h=>pk(HEROES.find(x=>x[0]===h))).join("")}</div></div>`).join("");
+  $("pick").innerHTML=ATTR.map(([t,k,l])=>`<div class="att" role="group" aria-label="${t}"><img src="${aImg(k)}" alt="${t}" title="${t}"><div class="picker">${l.map(pk).join("")}</div></div>`).join("");
 }
 function drawHero(){
   stale.H=false;
-  const h=cur,c=HEROES.find(x=>x[0]===h)[1],I=HI[h],d5=got.has(hid(h));
+  const h=cur,I=HI[h],d5=got.has(hid(h));
   const parts=Object.keys(PARTS).filter(p=>USED[p].some(a=>inPool(h,a)));
-  $("hp").innerHTML=`<h3><img src="${hImg(c)}" alt=""${d5?' class="d5"':""}><span class="hn">${esc(h)}</span><button type="button" class="d5b" aria-pressed="${d5}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>Beat D5</button></h3>
+  $("hp").innerHTML=`<h3><img src="${hImg(h)}" alt=""${d5?' class="d5"':""}><span class="hn">${esc(h)}</span><button type="button" class="d5b" aria-pressed="${d5}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>Beat D5</button></h3>
 ${sec("h4","gg","Antiques",I.ants.map(a=>aid(a[0])),I.ants.filter(a=>!(hideH&&got.has(aid(a[0])))).map(([nm])=>card(aid(nm),nm,iImg(nm))))}
 <h5 class="gh">Parts</h5><div class="grid">${parts.map(p=>`<div class="item part" tabindex="0" data-id="p:${slug(p)}">${iImg(p)}<span class="nm">${esc(p)}</span></div>`).join("")}</div>
 <h4 class="gg">Souvenirs <span class="ct" data-sec="${[...I.ex,...I.sh].map(o=>o.id).join(" ")}"></span></h4>
@@ -100,7 +103,7 @@ $("hp").addEventListener("click",e=>{if(e.target.closest(".d5b"))toggleD5(cur)})
 $("pick").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;cur=b.dataset.pk;try{localStorage.setItem(KEY+":hero",cur)}catch(x){}
   document.querySelectorAll("[data-pk]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawHero()});
 
-const cImg=n=>COMP[n]?`<img alt="" src="${CDN}items/${COMP[n]}.png">`:iImg(n).replace(' class="ic"','').replace('class="ic ph"','class="ph"');
+const cImg=n=>iImg(n).replace(' class="ic"','');
 const chip=(c,mk)=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c${mk?" mk":""}">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}</span>`};
 // mark: a part to highlight, with its own recipe, inside the path
 const list=(r,mark)=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c,c===mark)+(PARTS[c]?`<div class="sub${c===mark?" mk":""}">${list(PARTS[c],mark)}</div>`:"")).join("")}</div>`;
@@ -110,7 +113,7 @@ const USED=Object.fromEntries(Object.keys(PARTS).map(n=>[n,ANT.filter(a=>a[1].sp
 const ANTBY=Object.fromEntries(ANT.map(a=>[aid(a[0]),a]));
 const SVBY=Object.fromEntries(ALLS.map(o=>[o.id,o]));
 // heroes that can be offered an antique or shared souvenir, in picker order
-const whoGets=can=>`<div class="lab">Heroes</div><div class="who">${ATTR.flatMap(([,,l])=>l).filter(can).map(h=>`<img src="${hImg(HEROES.find(x=>x[0]===h)[1])}" alt="${esc(h)}" title="${esc(h)}">`).join("")}</div>`;
+const whoGets=can=>`<div class="lab">Heroes</div><div class="who">${ATTR.flatMap(([,,l])=>l).filter(can).map(h=>`<img src="${hImg(h)}" alt="${esc(h)}" title="${esc(h)}">`).join("")}</div>`;
 function tipHtml(id){
   const o=SVBY[id];
   if(o){const e=EFF[o.n];return`<b>${esc(o.n)}</b>${e?esc(e[0]):""}${e&&e[1]?`<small>${esc(e[1])}</small>`:""}${SHARED.includes(o.n)?whoGets(h=>sPool(h,o.n)):""}`}
