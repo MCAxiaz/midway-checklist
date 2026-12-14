@@ -16,9 +16,9 @@
     <div class="wrap">
       <h1>Midway of Madness collection</h1>
       <div class="stats">
-        <div class="stat"><b id="sA">0 / 22</b><small>Antique achievement</small><div class="bar"><i id="bA"></i></div></div>
-        <div class="stat"><b id="sS">0 / 184</b><small>Souvenirs found</small><div class="bar"><i id="bS"></i></div></div>
-        <div class="stat"><b id="sH">0 / 31</b><small>Heroes beaten on difficulty 5</small><div class="bar"><i id="bH"></i></div></div>
+        <div class="stat"><b id="sA"><span class="n">0</span> / 22</b><small>Antique achievement</small><div class="bar"><i id="bA"></i></div></div>
+        <div class="stat"><b id="sS"><span class="n">0</span> / 184</b><small>Souvenirs found</small><div class="bar"><i id="bS"></i></div></div>
+        <div class="stat"><b id="sH"><span class="n">0</span> / 31</b><small>Heroes beaten on difficulty 5</small><div class="bar"><i id="bH"></i></div></div>
       </div>
     </div>
   </div>
@@ -41,9 +41,11 @@
 <div class="wrap">
 
 <section id="collection" role="tabpanel" aria-labelledby="tC">
-  <div class="phd"><h2 id="hC">Collection</h2><label class="hide"><input type="checkbox" id="mC"> Hide collected</label></div>
+  <div class="phd"><h2 id="hC">Collection</h2><div class="ctl"><input type="search" class="find" id="qC" placeholder="Search items or heroes" aria-label="Search antiques, parts, souvenirs, recipe items or heroes"><label class="hide"><input type="checkbox" id="mC"> Hide collected</label></div></div>
   <h3 class="gg">Antiques <span class="ct" id="cA"></span></h3>
   <div class="tiles" id="oA"></div>
+  <h4 class="gh">Parts</h4>
+  <div class="tiles" id="oP"></div>
   <h3 class="gg">Souvenirs <span class="ct" id="cV"></span></h3>
   <h4 class="gh">Shared souvenirs <span class="ct" id="cS"></span></h4>
   <div class="tiles" id="oS"></div>
@@ -66,7 +68,12 @@
   </div>
 </footer>
 
-<div id="tip" role="tooltip" hidden></div>
+<div id="tip" class="tc" role="tooltip" hidden></div>
+
+<dialog id="sheet" aria-labelledby="sheetT" autofocus>
+  <div class="shd"><b id="sheetT"></b><button type="button" class="x" id="sheetX" aria-label="Close">✕</button></div>
+  <div class="tc" id="sheetB"></div>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dT">
   <form method="dialog" id="dF">

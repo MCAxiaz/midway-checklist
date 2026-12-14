@@ -1,8 +1,12 @@
 import "./style.css";
-import {HEROES,EFF,SHARED,SPOOL,POOL,NOTE,ANT,PARTS,ATTR} from "./data.js";
+import {HEROES,EFF,SHARED,SPOOL,POOL,ANT,AFX,PARTS,ATTR,COST,RCP} from "./data.js";
 
 const KEY="midway-checklist-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// lower case, no apostrophes, other symbols as spaces, so "devils will" finds Devil's Will
+// a count in a right-aligned box as wide as its total, so the text does not move as the count changes
+const cnt=(n,t)=>`<span class="n" style="width:${String(t).length}ch">${n}</span> / ${t}`;
+const fold=s=>s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let got=new Set();
 try{got=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
@@ -32,6 +36,8 @@ const HN=HEROES.map(([h])=>h);
 const card=(id,n,img)=>`<label class="item${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" ${got.has(id)?"checked":""}>${img}<span class="nm">${esc(n)}</span></label>`;
 const tile=(id,n,img)=>`<label class="t${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" aria-label="${esc(n)}" ${got.has(id)?"checked":""}>${img}</label>`;
 const aid=n=>"a:"+slug(n);
+// a part has nothing to collect: a plain tile that only shows its details
+const ptile=n=>`<div class="t part" tabindex="0" role="img" aria-label="${esc(n)}" data-id="p:${slug(n)}">${iImg(n)}</div>`;
 // what one hero can get: antiques in its pool, its own souvenirs, shared souvenirs in its pool
 const HI=Object.fromEntries(HN.map(h=>[h,{ants:ANT.filter(a=>inPool(h,a[0])),ex:EX.filter(o=>o.h===h),sh:SH.filter(o=>sPool(h,o.n))}]));
 const n0=ids=>ids.filter(i=>got.has(i)).length;
@@ -42,27 +48,32 @@ $("oX").style.setProperty("--n",Math.max(...HEROES.map(x=>x[1].split("|").length
 function drawC(){
   stale.C=false;
   const ok=id=>!(hideH&&got.has(id));
-  const a=ANT.filter(([n])=>ok(aid(n)));
+  // search: antiques by name or recipe item, souvenirs by name, hero souvenirs also by hero
+  const q=fold($("qC").value),has=t=>!q||fold(t).includes(q);
+  const mA=ANT.filter(([n,r])=>has(n+" "+r)),mS=SH.filter(o=>has(o.n)),mX=EX.filter(o=>has(o.h)||has(o.n));
+  const a=mA.filter(([n])=>ok(aid(n)));
   $("oA").innerHTML=a.map(([n])=>tile(aid(n),n,iImg(n))).join("");
-  const s=SH.filter(o=>ok(o.id));
+  const p=Object.keys(PARTS).filter(n=>has(n+" "+PARTS[n]));
+  $("oP").innerHTML=p.length?p.map(ptile).join(""):'<p class="empty">No matches.</p>';
+  const s=mS.filter(o=>ok(o.id));
   $("oS").innerHTML=s.map(o=>tile(o.id,o.n,sImg(o.n))).join("");
   let nx=0;
   // one row per primary attribute, like the hero picker
   $("oX").innerHTML=ATTR.map(([t,k,hs])=>{
     const boxes=hs.map(h=>{
-      const l=EX.filter(o=>o.h===h&&ok(o.id));nx+=l.length;
+      const l=mX.filter(o=>o.h===h&&ok(o.id));nx+=l.length;
       return l.length?`<div class="hx" data-hx="${esc(h)}"><img src="${hImg(h)}" alt="${esc(h)}" title="${esc(h)}" loading="lazy">${l.map(o=>tile(o.id,o.n,sImg(o.n))).join("")}</div>`:"";
     }).join("");
     return boxes?`<div class="xa" role="group" aria-label="${t}"><img src="${aImg(k)}" alt="${t}" title="${t}"><div class="xg">${boxes}</div></div>`:"";
   }).join("");
-  for(const[k,n]of[["oA",a.length],["oS",s.length],["oX",nx]])if(!n)$(k).innerHTML='<p class="empty">All collected.</p>';
+  for(const[k,n,m]of[["oA",a.length,mA.length],["oS",s.length,mS.length],["oX",nx,mX.length]])if(!n)$(k).innerHTML=`<p class="empty">${m?"All collected.":"No matches."}</p>`;
   countsC();
 }
 function countsC(){
-  $("cA").textContent=`${n0(ANT.map(a=>aid(a[0])))} / ${ANT.length}`;
-  $("cS").textContent=`${n0(SH.map(o=>o.id))} / ${SH.length}`;
-  $("cX").textContent=`${n0(EX.map(o=>o.id))} / ${EX.length}`;
-  $("cV").textContent=`${n0(ALLS.map(o=>o.id))} / ${ALLS.length}`;
+  $("cA").innerHTML=cnt(n0(ANT.map(a=>aid(a[0]))),ANT.length);
+  $("cS").innerHTML=cnt(n0(SH.map(o=>o.id)),SH.length);
+  $("cX").innerHTML=cnt(n0(EX.map(o=>o.id)),EX.length);
+  $("cV").innerHTML=cnt(n0(ALLS.map(o=>o.id)),ALLS.length);
 }
 function drawPick(){
   const pk=h=>{
@@ -84,11 +95,12 @@ ${sec("h5","gh","Shared souvenirs",I.sh.map(o=>o.id),I.sh.filter(o=>!(hideH&&got
   countsH();
 }
 let hideH=false;
+$("qC").addEventListener("input",drawC);
 const stale={C:false,H:false};
 for(const k of["mC","mH"])$(k).addEventListener("input",e=>{hideH=$("mC").checked=$("mH").checked=e.target.checked;drawC();drawHero()});
-const sec=(tag,cls,t,ids,cards)=>`<${tag} class="${cls}">${t} <span class="ct" data-sec="${ids.join(" ")}">${n0(ids)} / ${ids.length}</span></${tag}>${cards.length?`<div class="grid">${cards.join("")}</div>`:'<p class="empty">All collected.</p>'}`;
+const sec=(tag,cls,t,ids,cards)=>`<${tag} class="${cls}">${t} <span class="ct" data-sec="${ids.join(" ")}">${cnt(n0(ids),ids.length)}</span></${tag}>${cards.length?`<div class="grid">${cards.join("")}</div>`:'<p class="empty">All collected.</p>'}`;
 function countsH(){
-  document.querySelectorAll("[data-sec]").forEach(s=>{const l=s.dataset.sec.split(" ");s.textContent=`${n0(l)} / ${l.length}`});
+  document.querySelectorAll("[data-sec]").forEach(s=>{const l=s.dataset.sec.split(" ");s.innerHTML=cnt(n0(l),l.length)});
 }
 // right-click (or the context menu key) on a hero toggles Beat D5
 // Beat D5: set from the hero card button, or by right-clicking (or the context menu key on) a hero tile
@@ -104,22 +116,36 @@ $("pick").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(
   document.querySelectorAll("[data-pk]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawHero()});
 
 const cImg=n=>iImg(n).replace(' class="ic"','');
-const chip=(c,mk)=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c${mk?" mk":""}">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}</span>`};
-// mark: a part to highlight, with its own recipe, inside the path
-const list=(r,mark)=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c,c===mark)+(PARTS[c]?`<div class="sub${c===mark?" mk":""}">${list(PARTS[c],mark)}</div>`:"")).join("")}</div>`;
-const path=(r,mark)=>r.split("|").map(x=>list(x,mark)).join('<div class="or">or</div>');
+const gold=g=>`<span class="g"><img src="${icon("ui/gold")}" alt="Gold" title="Gold">${g}</span>`;
+// a build path entry with its gold cost: "2 Bracer" shows 2 × Bracer and the cost of one
+const chip=(c,mk)=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c${mk?" mk":""}">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}${COST[n]?gold(COST[n]):""}</span>`};
+const rchip=p=>RCP[p]?`<span class="c">${cImg("Recipe")}Recipe${gold(RCP[p])}</span>`:"";
+// one way to build p, ending with its recipe if it needs one; mark: a part to highlight, with its own recipe, inside the path
+const list=(r,mark,p)=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c,c===mark)+(PARTS[c]?`<div class="sub${c===mark?" mk":""}">${list(PARTS[c],mark,c)}</div>`:"")).join("")}${rchip(p)}</div>`;
+const path=(r,mark,p)=>r.split("|").map(x=>list(x,mark,p)).join('<div class="or">or</div>');
+const total=n=>COST[n]?`<div class="tot">${gold(COST[n])}</div>`:"";
 const PBY=Object.fromEntries(Object.keys(PARTS).map(n=>["p:"+slug(n),n]));
 const USED=Object.fromEntries(Object.keys(PARTS).map(n=>[n,ANT.filter(a=>a[1].split(/[+|]/).some(c=>c.trim()===n)).map(a=>a[0])]));
 const ANTBY=Object.fromEntries(ANT.map(a=>[aid(a[0]),a]));
 const SVBY=Object.fromEntries(ALLS.map(o=>[o.id,o]));
 // heroes that can be offered an antique or shared souvenir, in picker order
 const whoGets=can=>`<div class="lab">Heroes</div><div class="who">${ATTR.flatMap(([,,l])=>l).filter(can).map(h=>`<img src="${hImg(h)}" alt="${esc(h)}" title="${esc(h)}">`).join("")}</div>`;
-function tipHtml(id){
+// an antique's or part's stats, then each effect with its attribute bonuses, summoned units, cooldown, cast range and area, and mana cost on the active one
+const afx=n=>{
+  const x=AFX[n];if(!x)return"";
+  const ic=(n,label,v)=>`<span><img class="fi ${n}" src="${icon("ui/"+n)}" alt="${label}" title="${label}">${v}</span>`;
+  const unit=([nm,d,rows])=>`<div class="unit"><div class="un">${esc(nm)}</div><p>${esc(d)}</p><dl>${rows.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl></div>`;
+  const mode=([at,b])=>`<div class="md"><img src="${aImg(at.toLowerCase())}" alt="${esc(at)}" title="${esc(at)}"><span>${b.map(esc).join(", ")}</span></div>`;
+  const cost=(k,cd,rg,ar)=>[rg?ic("range","Cast range",esc(rg)):"",ar?ic("area","Area of effect",ar):"",cd?ic("cooldown","Cooldown",cd+"s"):"",k==="active"&&x.mana?ic("mana","Mana cost",x.mana):""].join("");
+  return(x.s.length?`<ul class="st">${x.s.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"")
+    +x.fx.map(([nm,k,l,cd,rg,ar],i)=>`<div class="fx ${k}">${nm?`<div class="fn"><span class="k">${k==="active"?"Active":"Passive"}</span>${esc(nm)}</div>`:""}${l.map(t=>`<p>${esc(t)}</p>`).join("")}${i===0&&x.modes?`<div class="modes">${x.modes.map(mode).join("")}</div>`:""}${i===0&&x.units?x.units.map(unit).join(""):""}${cost(k,cd,rg,ar)?`<div class="cost">${cost(k,cd,rg,ar)}</div>`:""}</div>`).join("");
+};
+function tipHtml(id,all){
   const o=SVBY[id];
   if(o){const e=EFF[o.n];return`<b>${esc(o.n)}</b>${e?esc(e[0]):""}${e&&e[1]?`<small>${esc(e[1])}</small>`:""}${SHARED.includes(o.n)?whoGets(h=>sPool(h,o.n)):""}`}
-  // a part: the full build path of each antique it goes into for the selected hero, with the part marked
-  const pn=PBY[id];if(pn)return`<b>${esc(pn)}</b>${USED[pn].filter(a=>inPool(cur,a)).map(a=>`<div class="path tree">${chip(a)}<div class="sub">${path(ANTBY[aid(a)][1],pn)}</div></div>`).join("")}`;
-  const a=ANTBY[id];if(a)return`<b>${esc(a[0])}</b>${esc(a[2])}<div class="lab">Build path</div>${path(a[1])}${NOTE[a[0]]?`<small>${esc(NOTE[a[0]])}</small>`:""}${whoGets(h=>inPool(h,a[0]))}`;
+  // a part: the full build path of each antique it goes into (on the Heroes tab, only the selected hero's), with the part marked
+  const pn=PBY[id];if(pn)return`<b>${esc(pn)}</b>${total(pn)}${afx(pn)}<div class="lab">Used in</div>${USED[pn].filter(a=>all||inPool(cur,a)).map(a=>`<div class="path tree">${chip(a)}<div class="sub">${path(ANTBY[aid(a)][1],pn,a)}</div></div>`).join("")}`;
+  const a=ANTBY[id];if(a)return`<b>${esc(a[0])}</b>${total(a[0])}${afx(a[0])}<div class="lab">Build path</div>${path(a[1],"",a[0])}${whoGets(h=>inPool(h,a[0]))}`;
   return"";
 }
 const tip=$("tip");
@@ -131,24 +157,61 @@ function showTip(it,now){
   if(now||warm)renderTip(it,!warm);else tipT=setTimeout(()=>renderTip(it,true),150);
 }
 function renderTip(it,fade){
-  const h=tipHtml(it.dataset.id);if(!h){tip.hidden=true;return}
+  const h=tipHtml(it.dataset.id,!!it.closest("#collection"));if(!h){tip.hidden=true;return}
   tip.innerHTML=h;tip.classList.toggle("fade",fade);tip.hidden=false;
   const r=it.getBoundingClientRect(),t=tip.getBoundingClientRect();
-  let y=r.bottom+8;if(y+t.height>innerHeight-8)y=Math.max(8,r.top-t.height-8);
-  tip.style.top=y+"px";tip.style.left=Math.max(12,Math.min(r.left,innerWidth-t.width-12))+"px";
+  // below the tile, else above it, else beside it when it is too tall for either
+  let y=r.bottom+8,x=Math.max(12,Math.min(r.left,innerWidth-t.width-12));
+  if(y+t.height>innerHeight-8){
+    if(r.top-t.height-16>=0)y=r.top-t.height-8;
+    else{y=Math.max(8,innerHeight-t.height-8);x=r.right+8+t.width<=innerWidth-12?r.right+8:Math.max(12,r.left-t.width-8)}
+  }
+  tip.style.top=y+"px";tip.style.left=x+"px";
 }
 const hideTip=()=>{clearTimeout(tipT);tipFor=null;if(!tip.hidden)tipOff=Date.now();tip.hidden=true};
 const TIPS=".item,.t";
-document.addEventListener("mouseover",e=>{const it=e.target.closest(TIPS);it?showTip(it):hideTip()});
-document.addEventListener("focusin",e=>{const it=e.target.closest(TIPS);it?showTip(it,true):hideTip()});
+// touch screens: a tap fires mouseover and focus too, so the tooltip stays shut;
+// a tap ticks the item, and press and hold opens its details in a panel at the bottom of the screen (a part has no tick, so a tap opens it)
+let touch=false,hold=0,held=false,hx=0,hy=0;
+const HOLD_MS=450;
+addEventListener("pointerdown",e=>{
+  touch=e.pointerType==="touch";clearTimeout(hold);held=false;
+  const it=touch&&e.target.closest(TIPS);if(!it)return;
+  hx=e.clientX;hy=e.clientY;
+  hold=setTimeout(()=>{held=true;navigator.vibrate?.(10);openSheet(it)},HOLD_MS);
+},{capture:true});
+// a finger that moves is scrolling, not holding
+addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>10)clearTimeout(hold)},{capture:true});
+for(const t of["pointerup","pointercancel"])addEventListener(t,()=>clearTimeout(hold),{capture:true});
+addEventListener("keydown",()=>{touch=false},{capture:true});
+// the click that ends a hold must not also tick the item
+document.addEventListener("click",e=>{
+  if(held){held=false;e.preventDefault();e.stopPropagation();return}
+  const pt=touch&&e.target.closest(".part");if(pt)openSheet(pt);
+},{capture:true});
+// Android opens its own menu on a long press
+document.addEventListener("contextmenu",e=>{if(touch&&e.target.closest(TIPS))e.preventDefault()});
+document.addEventListener("mouseover",e=>{if(touch)return;const it=e.target.closest(TIPS);it?showTip(it):hideTip()});
+document.addEventListener("focusin",e=>{const it=!touch&&e.target.closest(TIPS);it?showTip(it,true):hideTip()});
+const sheet=$("sheet");
+function openSheet(it){
+  hideTip();
+  // the name goes in the panel's top bar, beside the close button
+  const h=tipHtml(it.dataset.id,!!it.closest("#collection")),m=/^<b>(.*?)<\/b>/.exec(h);
+  $("sheetT").innerHTML=m?m[1]:"";$("sheetB").innerHTML=m?h.slice(m[0].length):h;
+  sheet.showModal();sheet.scrollTop=0;
+}
+$("sheetX").addEventListener("click",()=>sheet.close());
+// a tap on the dimmed page around the panel closes it
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.close()});
 document.addEventListener("focusout",hideTip);
 addEventListener("scroll",hideTip,{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
 function stats(){
   const a=n0(ANT.map(x=>aid(x[0]))),s=n0(ALLS.map(o=>o.id)),h=n0(HN.map(hid));
-  $("sA").textContent=`${a} / 22`;$("bA").style.transform=`scaleX(${Math.min(a/22,1)})`;
-  $("sS").textContent=`${s} / ${ALLS.length}`;$("bS").style.transform=`scaleX(${s/ALLS.length})`;
-  $("sH").textContent=`${h} / ${HN.length}`;$("bH").style.transform=`scaleX(${h/HN.length})`;
+  $("sA").firstChild.textContent=a;$("bA").style.transform=`scaleX(${Math.min(a/22,1)})`;
+  $("sS").firstChild.textContent=s;$("bS").style.transform=`scaleX(${s/ALLS.length})`;
+  $("sH").firstChild.textContent=h;$("bH").style.transform=`scaleX(${h/HN.length})`;
 }
 const draw=()=>{drawC();drawPick();drawHero();stats()};
 

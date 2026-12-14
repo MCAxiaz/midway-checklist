@@ -15,7 +15,11 @@ header a{color:#7fefe0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
 .stat{background:rgba(28,10,16,.85);border:1px solid #5b2634;border-radius:12px;padding:14px 16px;color:#f6ead8}
 /* counts use Barlow, which has fixed-width digits, so the count keeps its width as it changes */
-.stat b{font:700 34px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f6ead8}
+/* Rye digits differ in width: the count sits in a right-aligned box as wide as its total's digits (1ch is the widest digit) */
+.stat b{font-family:Rye,Georgia,serif;font-weight:400;font-size:32px;line-height:1;color:#f6ead8}
+.stat b .n{display:inline-block;text-align:right}
+#sA .n,#sH .n{width:2ch}
+#sS .n{width:3ch}
 .stat small{display:block;color:#d9c1ab;font-size:14px;margin-top:4px}
 .bar{height:10px;border-radius:5px;background:#4a1d28;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:#41d6c3;transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
@@ -29,11 +33,10 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 button{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
 button:hover{border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px}
-.tools input[type=search],.tools select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
-.tools input[type=search]{flex:1 1 220px}
-.tools label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
-.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;flex:0 1 auto}
+.find{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;width:240px;max-width:100%}
+.find::placeholder{color:var(--dim)}
+@media(max-width:600px){.ctl,.find{width:100%}}
 section[hidden]{display:none}
 h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .note{color:var(--dim);font-size:15px;max-width:75ch;margin:4px 0 0}
@@ -67,18 +70,29 @@ h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .t .ic,.pk img,.item .ic{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out}
 .item{transition:border-color .15s ease-out,box-shadow .15s ease-out}
 button,nav.tabs [role=tab]{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
-#tip b{display:block;margin-bottom:4px}
-#tip small{display:block;color:var(--dim);margin-top:6px;font-size:14px}
-#tip .path{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#tip .or{color:var(--dim);font-size:14px;margin:6px 0}
-#tip .c{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:3px 8px 3px 3px;font-size:14px}
-#tip .c img{width:28px;height:20px;border-radius:4px;object-fit:cover}
-#tip .sub{margin:0 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
+.tc b{display:block;margin-bottom:4px}
+.tc small{display:block;color:var(--dim);margin-top:6px;font-size:14px}
+.tc .path{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.tc .or{color:var(--dim);font-size:14px;margin:6px 0}
+.tc .c{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:3px 8px 3px 3px;font-size:14px}
+.tc .c img{width:28px;height:20px;border-radius:4px;object-fit:cover}
+.tc .sub{margin:0 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
 /* the part being hovered, inside the antique's build path: accent outline and bold text, not colour alone */
-#tip .c.mk{box-shadow:0 0 0 2px var(--acc);font-weight:700}
-#tip .sub.mk{border-left-color:var(--acc)}
-#tip .tree{margin-top:8px}
-#tip .tree>.sub{align-self:stretch}
+.tc .c.mk{box-shadow:0 0 0 2px var(--acc);font-weight:700}
+.tc .g{display:inline-flex;align-items:center;gap:3px;margin-left:2px;color:var(--gold);font-weight:700;font-size:13px}
+.tc .c .g img,.tc .tot .g img{width:14px;height:14px;border-radius:0;object-fit:contain}
+.tc .tot{margin:2px 0 4px}.tc .tot .g{font-size:15px;margin:0}.tc .tot .g img{width:16px;height:16px}
+.tc .modes{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:start;margin:6px 0 2px;font-size:14px}
+.tc .md{display:contents}
+.tc .md img{width:20px;height:20px;margin-top:1px}
+.tc .unit{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tc .unit .un{font-weight:700}
+.tc .unit p{margin:2px 0 4px}
+.tc .unit dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:0;font-size:14px}
+.tc .unit dt{color:var(--dim)}.tc .unit dd{margin:0;font-weight:700}
+.tc .sub.mk{border-left-color:var(--acc)}
+.tc .tree{margin-top:8px}
+.tc .tree>.sub{align-self:stretch}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-block:24px 40px;color:var(--dim);font-size:15px}
 footer a,main a{color:var(--acc)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
@@ -92,6 +106,8 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .gg{margin:22px 0 0;font-size:22px}
 .gh{margin:18px 0 0;font-size:17px}
 .gg .ct,.gh .ct{color:var(--dim);font-size:15px;font-weight:600}
+.ct{font-variant-numeric:tabular-nums}
+.ct .n{display:inline-block;text-align:right}
 /* a divider above every section after the first, on both tabs */
 .gg:not(:first-of-type){margin-top:32px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -99,6 +115,10 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .t .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:2px solid var(--line);filter:grayscale(1);opacity:.6;font-weight:700;color:var(--dim);font-size:15px}
 .t.on .ic{filter:none;opacity:1;border-color:var(--acc)}
+/* parts are not collected: full colour, no pointer */
+.t.part{cursor:default}
+.t.part .ic{filter:none;opacity:1}
+.t.part:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* completion marker, the same for antiques, souvenirs and heroes: grey and faded until done, then full colour with a teal border */
 .item:not(.part):not(.on) .ic,.pk:not(.d5) img{filter:grayscale(1);opacity:.6}
 .item.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -139,7 +159,35 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .d5b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .d5b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .d5b[aria-pressed=true] svg{fill:currentColor}
-#tip .who{display:flex;flex-wrap:wrap;gap:4px}
-#tip .who img{width:32px;height:18px;border-radius:3px;object-fit:cover}
-#tip .lab{color:var(--dim);font-size:13px;font-weight:700;margin:8px 0 4px}
+.tc .who{display:flex;flex-wrap:wrap;gap:4px}
+.tc .who img{width:32px;height:18px;border-radius:3px;object-fit:cover}
+.tc .lab{color:var(--dim);font-size:13px;font-weight:700;margin:8px 0 4px}
+.tc .st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:14px}
+.tc .fx{margin-top:8px;padding:8px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
+.tc .fx p{margin:0}
+.tc .fx small{margin-top:2px}
+.tc .fn{font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.tc .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;padding:1px 5px;border:1px solid var(--dim);color:var(--dim)}
+.tc .active .k{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.tc .cost{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:14px;color:var(--dim)}
+.tc .cost span{display:inline-flex;align-items:center;gap:5px}
+.tc .cost .fi{width:18px;height:18px;padding:2px;border-radius:4px;box-sizing:border-box}
+.tc .fi.range{background:#3d7a3a}
+.tc .fi.cooldown{background:#5b5b5b}
+.tc .fi.mana{background:#2a62b0}
+.tc .fi.area{background:#7a4aa8}
+/* phones: a smaller tooltip so the longest antique still fits the screen */
+@media(max-width:600px){#tip{font-size:14px;padding:10px 12px}#tip .st,#tip .cost{font-size:13px}#tip .fx{padding:6px 8px}#tip .or{margin:2px 0}#tip .c{padding:2px 8px 2px 2px}#tip .path{gap:3px}#tip .modes{gap:3px 6px;font-size:13px}#tip .lab{margin:6px 0 3px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+/* touch screens: a tap ticks the item, and press and hold opens its details in a panel at the bottom of the screen */
+@media(hover:none){.t,.item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+#sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:85vh;max-height:85dvh;padding:0;border:1px solid var(--acc);border-bottom:0;border-radius:14px 14px 0 0;font-size:15px;line-height:1.45;overflow:auto;overscroll-behavior:contain}
+#sheet[open]{animation:sheetin .18s ease-out}
+/* the panel takes focus itself when it opens (autofocus), so the close button shows no focus ring */
+#sheet:focus{outline:none}
+@keyframes sheetin{from{transform:translateY(40px);opacity:0}}
+#sheet .shd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+#sheet .shd b{flex:1;font-size:18px;line-height:1.3}
+#sheet .x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--ink);font-size:22px;line-height:1}
+#sheet .tc{padding:4px 16px 20px}
+html:has(#sheet[open]){overflow:hidden}

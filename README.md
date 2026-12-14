@@ -14,9 +14,10 @@ It extends the idea of [potatogalaxy's antique checklist](https://potatogalaxy.c
     - `heroes/`: hero portraits
     - `attributes/`: primary attribute icons
     - `antiques/`: antiques and antique parts
-    - `items/`: Dota items used in antique recipes
+    - `items/`: Dota items and the recipe scroll used in antique recipes
     - `souvenirs/shared/`: souvenirs that any hero can be offered
     - `souvenirs/hero/<hero>/`: each hero's own souvenirs
+    - `ui/`: the cast range, area of effect, cooldown, mana cost and gold icons in antique tooltips
 - `public/favicon.svg` and `public/apple-touch-icon.png`: the site icon
 
 ## Build
