@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1c0a10;--bg2:#2a1018;--card:#33141d;--line:#4d2230;--ink:#f6ead8;--dim:#c9b29f;--red:#c8243a;--cream:#f3e2c2;--acc:#41d6c3;--gold:#e8b64c}
-:root[data-theme=light]{color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--acc:#0b7f72;--gold:#8a5a00}
-@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--acc:#0b7f72;--gold:#8a5a00}}
+:root{color-scheme:dark;--bg:#1c0a10;--bg2:#2a1018;--card:#33141d;--line:#4d2230;--ink:#f6ead8;--dim:#c9b29f;--red:#c8243a;--cream:#f3e2c2;--on-acc:#04201c;--acc:#41d6c3;--gold:#e8b64c}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--on-acc:#fff;--acc:#0b7f72;--gold:#8a5a00}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#fbf3e6;--bg2:#f3e4cc;--card:#fff;--line:#e2cdb0;--ink:#2a0d14;--dim:#6b4a42;--red:#b01e32;--cream:#2a0d14;--on-acc:#fff;--acc:#0b7f72;--gold:#8a5a00}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -24,7 +24,8 @@ header p{color:#f3e2c2;margin:10px 0 0;max-width:62ch}
 header a{color:#7fefe0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
 .stat{background:rgba(28,10,16,.85);border:1px solid #5b2634;border-radius:12px;padding:14px 16px;color:#f6ead8}
-.stat b{font:400 32px/1 Rye,Georgia,serif;color:#f6ead8}
+/* counts use Barlow, which has fixed-width digits, so the count keeps its width as it changes */
+.stat b{font:700 34px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f6ead8}
 .stat small{display:block;color:#d9c1ab;font-size:14px;margin-top:4px}
 .bar{height:10px;border-radius:5px;background:#4a1d28;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:#41d6c3;transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
@@ -47,22 +48,14 @@ section[hidden]{display:none}
 h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .note{color:var(--dim);font-size:15px;max-width:75ch;margin:4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
-.item{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.item{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
 .item input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .item:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .item .nm{font-weight:700;grid-column:2}
-.item.part{grid-template-columns:48px minmax(0,1fr);cursor:default}
-.item.part .ic{grid-column:1}
-.item.part .nm,.item.part .meta{grid-column:2}
-.item .ic{grid-column:1;grid-row:1/span 3;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:1px solid var(--line)}
+.item.part{cursor:default}
+.item .ic{grid-column:1;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:1px solid var(--line)}
 .item .ph{display:grid;place-items:center;font-weight:700;color:var(--dim);font-size:15px}
-.item .ic.hp{width:48px;height:27px;align-self:start;margin-top:2px;opacity:.85}
-.item.hc{grid-template-columns:24px 96px minmax(0,1fr);align-items:center}
-.item.hc .ic{width:96px;height:54px;grid-row:auto}
-.item.hc input{margin:0}
 .hero h3 img{width:64px;height:36px;border-radius:6px;object-fit:cover}
-.item .meta{grid-column:2;color:var(--dim);font-size:14px}
-.item .rec{grid-column:2;font-size:14px}
 .hero{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
 .hero h3{margin:0;font-size:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hero h3 .ct{margin-left:auto;font-size:15px;color:var(--dim);font-weight:600}
@@ -71,7 +64,7 @@ h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .mini{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
 .mini i{display:block;height:100%;background:var(--acc)}
 .empty{color:var(--dim);padding:20px 0}
-.tiles>.empty,.gh+.empty{padding:4px 0 0;margin:0;grid-column:1/-1}
+.tiles>.empty,.gh+.empty,.gg+.empty{padding:4px 0 0;margin:0;grid-column:1/-1}
 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 20px;margin-top:10px;padding:0;list-style:none}
 .parts li{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px}
 .parts .ic{grid-row:1/span 2;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--bg2)}
@@ -82,7 +75,7 @@ h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 #tip.fade{animation:tipin .12s ease-out}
 @keyframes tipin{from{opacity:0}}
 /* short colour and border changes when an item, tab or hero changes state */
-.t .ic,.pk img{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out}
+.t .ic,.pk img,.item .ic{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out}
 .item{transition:border-color .15s ease-out,box-shadow .15s ease-out}
 button,nav.tabs [role=tab]{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
 #tip b{display:block;margin-bottom:4px}
@@ -92,6 +85,11 @@ button,nav.tabs [role=tab]{transition:background-color .15s ease-out,border-colo
 #tip .c{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:3px 8px 3px 3px;font-size:14px}
 #tip .c img{width:28px;height:20px;border-radius:4px;object-fit:cover}
 #tip .sub{margin:0 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
+/* the part being hovered, inside the antique's build path: accent outline and bold text, not colour alone */
+#tip .c.mk{box-shadow:0 0 0 2px var(--acc);font-weight:700}
+#tip .sub.mk{border-left-color:var(--acc)}
+#tip .tree{margin-top:8px}
+#tip .tree>.sub{align-self:stretch}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-block:24px 40px;color:var(--dim);font-size:15px}
 footer a,main a{color:var(--acc)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
@@ -100,19 +98,21 @@ dialog textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .primary{background:var(--red);color:#fff;border-color:var(--red)}
-h3.gh{display:flex;align-items:baseline;gap:10px;margin:22px 0 0;font-size:19px}
-h3.gh .ct,h4.gh .ct{color:var(--dim);font-size:15px;font-weight:600}
-h4.gh{display:flex;align-items:baseline;gap:10px;margin:20px 0 0;font-size:17px}
+/* .gg: a group (Antiques, Souvenirs); .gh: a section inside a group */
+.gg,.gh{display:flex;align-items:baseline;gap:10px}
+.gg{margin:22px 0 0;font-size:22px}
+.gh{margin:18px 0 0;font-size:17px}
+.gg .ct,.gh .ct{color:var(--dim);font-size:15px;font-weight:600}
 /* a divider above every section after the first, on both tabs */
-h3.gh:not(:first-of-type),h4.gh:not(:first-of-type){margin-top:28px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.gg:not(:first-of-type){margin-top:32px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .t{position:relative;display:block;width:48px;height:48px;border-radius:8px;cursor:pointer;flex:none}
 .t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .t .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);border:2px solid var(--line);filter:grayscale(1);opacity:.6;font-weight:700;color:var(--dim);font-size:15px}
 .t.on .ic{filter:none;opacity:1;border-color:var(--acc)}
-/* completion marker, the same for antiques, souvenirs and heroes: teal border and a check badge */
+/* completion marker, the same for antiques, souvenirs and heroes: grey and faded until done, then full colour with a teal border */
+.item:not(.part):not(.on) .ic,.pk:not(.d5) img{filter:grayscale(1);opacity:.6}
 .item.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.t.on::after,.item.on::after,.pk.d5::after{content:"✓";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#04201c;font:700 13px/20px system-ui,sans-serif;text-align:center;pointer-events:none}
 .t:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 /* hero souvenir boxes: every box has room for the most souvenirs any hero has (--n, set from the data), so columns line up */
 #oX{display:block;--w:calc(80px + var(--n,4) * 52px)}
@@ -131,8 +131,8 @@ h3.gh:not(:first-of-type),h4.gh:not(:first-of-type){margin-top:28px;padding-top:
 .pk,.pk:hover{position:relative;display:block;width:auto;min-height:0;padding:3px;border:0;border-radius:8px;background:none}
 .pk img{display:block;width:64px;height:36px;border-radius:6px;object-fit:cover;border:2px solid var(--line)}
 .pk.d5 img{border-color:var(--acc)}
-/* selected hero: muted fill from the text colour, no border, so it combines cleanly with the completion marker */
-.pk[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 22%,var(--bg2))}
+/* selected hero: a bar under the tile, so it never adds a second frame around the image border */
+.pk[aria-pressed=true]::before{content:"";position:absolute;left:6px;right:6px;bottom:-3px;height:3px;border-radius:2px;background:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #hp{margin-top:18px}
 .phd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:28px 0 6px}
@@ -141,12 +141,19 @@ h3.gh:not(:first-of-type),h4.gh:not(:first-of-type){margin-top:28px;padding-top:
 .hide input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
 #hp h3 img{width:96px;height:54px;border-radius:8px;object-fit:cover}
 #hp h3 .hn{font:400 26px/1.1 Rye,Georgia,serif}
-.d5c{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}
-.d5c input{width:20px;height:20px;accent-color:var(--acc)}
+/* hero card: the portrait shows the completion state like the picker; the pill button sets it */
+#hp h3 img{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out;border:2px solid var(--line)}
+#hp h3 img:not(.d5){filter:grayscale(1);opacity:.6}
+#hp h3 img.d5{border-color:var(--acc)}
+.d5b{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 14px 6px 10px;border:2px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:700;color:var(--dim)}
+.d5b:hover{border-color:var(--acc);color:var(--ink)}
+.d5b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.d5b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.d5b[aria-pressed=true] svg{fill:currentColor}
 #tip .who{display:flex;flex-wrap:wrap;gap:4px}
 #tip .who img{width:32px;height:18px;border-radius:3px;object-fit:cover}
 #tip .lab{color:var(--dim);font-size:13px;font-weight:700;margin:8px 0 4px}
-@media(prefers-reduced-motion:reduce){*,::after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -181,11 +188,12 @@ h3.gh:not(:first-of-type),h4.gh:not(:first-of-type){margin-top:28px;padding-top:
 
 <section id="collection" role="tabpanel" aria-labelledby="tC">
   <div class="phd"><h2 id="hC">Collection</h2><label class="hide"><input type="checkbox" id="mC"> Hide collected</label></div>
-  <h3 class="gh">Antiques <span class="ct" id="cA"></span></h3>
+  <h3 class="gg">Antiques <span class="ct" id="cA"></span></h3>
   <div class="tiles" id="oA"></div>
-  <h3 class="gh">Shared souvenirs <span class="ct" id="cS"></span></h3>
+  <h3 class="gg">Souvenirs <span class="ct" id="cV"></span></h3>
+  <h4 class="gh">Shared souvenirs <span class="ct" id="cS"></span></h4>
   <div class="tiles" id="oS"></div>
-  <h3 class="gh">Hero souvenirs <span class="ct" id="cX"></span></h3>
+  <h4 class="gh">Hero souvenirs <span class="ct" id="cX"></span></h4>
   <div class="tiles" id="oX"></div>
 </section>
 
@@ -320,7 +328,7 @@ const sPool=(h,n)=>SPOOL[h].includes(SHARED.indexOf(n));
 const HN=HEROES.map(([h])=>h);
 // primary attribute groups, as dotaantiques.com lists them
 const ATTR=[["Strength","strength",["Axe","Dawnbreaker","Kunkka","Largo","Legion Commander","Mars","Spirit Breaker","Timbersaw"]],["Agility","agility",["Gyrocopter","Hoodwink","Kez","Mirana","Sniper","Troll Warlord","Ursa"]],["Intelligence","intelligence",["Bex & Bogg","Crystal Maiden","Dark Seer","Invoker","Keeper of the Light","Lina","Muerta","Oracle"]],["Universal","universal",["Arc Warden","Dazzle","Marci","Snapfire","Techies","Venomancer","Void Spirit","Windranger"]]];
-const card=(id,n,meta,img="")=>`<label class="item${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" ${got.has(id)?"checked":""}>${img}<span class="nm">${esc(n)}</span>${meta?`<span class="meta">${meta}</span>`:""}</label>`;
+const card=(id,n,img)=>`<label class="item${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" ${got.has(id)?"checked":""}>${img}<span class="nm">${esc(n)}</span></label>`;
 const tile=(id,n,img)=>`<label class="t${got.has(id)?" on":""}" data-id="${id}"><input type="checkbox" aria-label="${esc(n)}" ${got.has(id)?"checked":""}>${img}</label>`;
 const aid=n=>"a:"+slug(n);
 // what one hero can get: antiques in its pool, its own souvenirs, shared souvenirs in its pool
@@ -353,6 +361,7 @@ function countsC(){
   $("cA").textContent=`${n0(ANT.map(a=>aid(a[0])))} / ${ANT.length}`;
   $("cS").textContent=`${n0(SH.map(o=>o.id))} / ${SH.length}`;
   $("cX").textContent=`${n0(EX.map(o=>o.id))} / ${EX.length}`;
+  $("cV").textContent=`${n0(ALLS.map(o=>o.id))} / ${ALLS.length}`;
 }
 function drawPick(){
   const pk=([h,c])=>{
@@ -365,26 +374,39 @@ function drawHero(){
   stale.H=false;
   const h=cur,c=HEROES.find(x=>x[0]===h)[1],I=HI[h],d5=got.has(hid(h));
   const parts=Object.keys(PARTS).filter(p=>USED[p].some(a=>inPool(h,a)));
-  $("hp").innerHTML=`<h3><img src="${hImg(c)}" alt=""><span class="hn">${esc(h)}</span><label class="d5c" data-id="${hid(h)}"><input type="checkbox" ${d5?"checked":""}> Beat D5</label></h3>
-${sec("Antiques",I.ants.map(a=>aid(a[0])),I.ants.filter(a=>!(hideH&&got.has(aid(a[0])))).map(([nm,r,e])=>card(aid(nm),nm,esc(e),iImg(nm))))}
-${sec("Hero souvenirs",I.ex.map(o=>o.id),I.ex.filter(o=>!(hideH&&got.has(o.id))).map(o=>card(o.id,o.n,"",sImg(o.n))))}
-${sec("Shared souvenirs",I.sh.map(o=>o.id),I.sh.filter(o=>!(hideH&&got.has(o.id))).map(o=>card(o.id,o.n,"",sImg(o.n))))}
-<h4 class="gh">Parts</h4><div class="grid">${parts.map(p=>`<div class="item part" tabindex="0" data-id="p:${slug(p)}">${iImg(p)}<span class="nm">${esc(p)}</span><span class="meta">For ${esc(USED[p].filter(a=>inPool(h,a)).join(", "))}</span></div>`).join("")}</div>`;
+  $("hp").innerHTML=`<h3><img src="${hImg(c)}" alt=""${d5?' class="d5"':""}><span class="hn">${esc(h)}</span><button type="button" class="d5b" aria-pressed="${d5}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>Beat D5</button></h3>
+${sec("h4","gg","Antiques",I.ants.map(a=>aid(a[0])),I.ants.filter(a=>!(hideH&&got.has(aid(a[0])))).map(([nm])=>card(aid(nm),nm,iImg(nm))))}
+<h5 class="gh">Parts</h5><div class="grid">${parts.map(p=>`<div class="item part" tabindex="0" data-id="p:${slug(p)}">${iImg(p)}<span class="nm">${esc(p)}</span></div>`).join("")}</div>
+<h4 class="gg">Souvenirs <span class="ct" data-sec="${[...I.ex,...I.sh].map(o=>o.id).join(" ")}"></span></h4>
+${sec("h5","gh","Hero souvenirs",I.ex.map(o=>o.id),I.ex.filter(o=>!(hideH&&got.has(o.id))).map(o=>card(o.id,o.n,sImg(o.n))))}
+${sec("h5","gh","Shared souvenirs",I.sh.map(o=>o.id),I.sh.filter(o=>!(hideH&&got.has(o.id))).map(o=>card(o.id,o.n,sImg(o.n))))}`;
+  countsH();
 }
 let hideH=false;
 const stale={C:false,H:false};
 for(const k of["mC","mH"])$(k).addEventListener("input",e=>{hideH=$("mC").checked=$("mH").checked=e.target.checked;drawC();drawHero()});
-const sec=(t,ids,cards)=>`<h4 class="gh">${t} <span class="ct" data-sec="${ids.join(" ")}">${n0(ids)} / ${ids.length}</span></h4>${cards.length?`<div class="grid">${cards.join("")}</div>`:'<p class="empty">All collected.</p>'}`;
+const sec=(tag,cls,t,ids,cards)=>`<${tag} class="${cls}">${t} <span class="ct" data-sec="${ids.join(" ")}">${n0(ids)} / ${ids.length}</span></${tag}>${cards.length?`<div class="grid">${cards.join("")}</div>`:'<p class="empty">All collected.</p>'}`;
 function countsH(){
   document.querySelectorAll("[data-sec]").forEach(s=>{const l=s.dataset.sec.split(" ");s.textContent=`${n0(l)} / ${l.length}`});
 }
+// right-click (or the context menu key) on a hero toggles Beat D5
+// Beat D5: set from the hero card button, or by right-clicking (or the context menu key on) a hero tile
+function toggleD5(h){
+  const id=hid(h),on=!got.has(id);on?got.add(id):got.delete(id);save();
+  const f=document.activeElement?.dataset?.pk;drawPick();stats();
+  if(f)document.querySelector(`[data-pk="${CSS.escape(f)}"]`).focus();
+  if(h===cur){$("hp").querySelector(".d5b").setAttribute("aria-pressed",on);$("hp").querySelector("h3 img").classList.toggle("d5",on)}
+}
+$("pick").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-pk]");if(!b)return;e.preventDefault();toggleD5(b.dataset.pk)});
+$("hp").addEventListener("click",e=>{if(e.target.closest(".d5b"))toggleD5(cur)});
 $("pick").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;cur=b.dataset.pk;try{localStorage.setItem(KEY+":hero",cur)}catch(x){}
   document.querySelectorAll("[data-pk]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawHero()});
 
 const cImg=n=>COMP[n]?`<img alt="" src="${CDN}items/${COMP[n]}.png">`:iImg(n).replace(' class="ic"','').replace('class="ic ph"','class="ph"');
-const chip=c=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}</span>`};
-const list=r=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c)+(PARTS[c]?`<div class="sub">${list(PARTS[c])}</div>`:"")).join("")}</div>`;
-const path=r=>r.split("|").map(list).join('<div class="or">or</div>');
+const chip=(c,mk)=>{const k=/^(\d+) (.*)$/.exec(c),n=k?k[2]:c;return`<span class="c${mk?" mk":""}">${cImg(n)}${k?k[1]+" × ":""}${esc(n)}</span>`};
+// mark: a part to highlight, with its own recipe, inside the path
+const list=(r,mark)=>`<div class="path">${r.split("+").map(x=>x.trim()).map(c=>chip(c,c===mark)+(PARTS[c]?`<div class="sub${c===mark?" mk":""}">${list(PARTS[c],mark)}</div>`:"")).join("")}</div>`;
+const path=(r,mark)=>r.split("|").map(x=>list(x,mark)).join('<div class="or">or</div>');
 const PBY=Object.fromEntries(Object.keys(PARTS).map(n=>["p:"+slug(n),n]));
 const USED=Object.fromEntries(Object.keys(PARTS).map(n=>[n,ANT.filter(a=>a[1].split(/[+|]/).some(c=>c.trim()===n)).map(a=>a[0])]));
 const ANTBY=Object.fromEntries(ANT.map(a=>[aid(a[0]),a]));
@@ -394,7 +416,8 @@ const whoGets=can=>`<div class="lab">Heroes</div><div class="who">${ATTR.flatMap
 function tipHtml(id){
   const o=SVBY[id];
   if(o){const e=EFF[o.n];return`<b>${esc(o.n)}</b>${e?esc(e[0]):""}${e&&e[1]?`<small>${esc(e[1])}</small>`:""}${SHARED.includes(o.n)?whoGets(h=>sPool(h,o.n)):""}`}
-  const pn=PBY[id];if(pn)return`<b>${esc(pn)}</b><div class="lab">Build path</div>${list(PARTS[pn])}`;
+  // a part: the full build path of each antique it goes into for the selected hero, with the part marked
+  const pn=PBY[id];if(pn)return`<b>${esc(pn)}</b>${USED[pn].filter(a=>inPool(cur,a)).map(a=>`<div class="path tree">${chip(a)}<div class="sub">${path(ANTBY[aid(a)][1],pn)}</div></div>`).join("")}`;
   const a=ANTBY[id];if(a)return`<b>${esc(a[0])}</b>${esc(a[2])}<div class="lab">Build path</div>${path(a[1])}${NOTE[a[0]]?`<small>${esc(NOTE[a[0]])}</small>`:""}${whoGets(h=>inPool(h,a[0]))}`;
   return"";
 }
@@ -435,7 +458,6 @@ document.addEventListener("change",e=>{
   save();
   // update every copy of this item in place, so focus stays where it is
   document.querySelectorAll(`[data-id="${id}"]`).forEach(x=>{x.classList.toggle("on",on);const c=x.querySelector("input");if(c)c.checked=on});
-  if(id.startsWith("h:")){drawPick();stats();return}
   // with Hide collected on, a newly ticked item stays where it is until the view is next drawn, so nothing moves under the pointer
   if(hideH)stale.C=stale.H=true;
   countsC();countsH();stats();
