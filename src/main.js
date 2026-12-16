@@ -140,9 +140,11 @@ const afx=n=>{
   return(x.s.length?`<ul class="st">${x.s.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"")
     +x.fx.map(([nm,k,l,cd,rg,ar],i)=>`<div class="fx ${k}">${nm?`<div class="fn"><span class="k">${k==="active"?"Active":"Passive"}</span>${esc(nm)}</div>`:""}${l.map(t=>`<p>${esc(t)}</p>`).join("")}${i===0&&x.modes?`<div class="modes">${x.modes.map(mode).join("")}</div>`:""}${i===0&&x.units?x.units.map(unit).join(""):""}${cost(k,cd,rg,ar)?`<div class="cost">${cost(k,cd,rg,ar)}</div>`:""}</div>`).join("");
 };
+// a souvenir's text: the first line as plain text, then each later "Name: effect" line in its own box with the name in bold
+const sfx=t=>{const[h,...r]=t.split("\n");return esc(h)+r.map(l=>{const i=l.indexOf(": ");return`<div class="fx">${i>0?`<div class="fn">${esc(l.slice(0,i))}</div><p>${esc(l.slice(i+2))}</p>`:`<p>${esc(l)}</p>`}</div>`}).join("")};
 function tipHtml(id,all){
   const o=SVBY[id];
-  if(o){const e=EFF[o.n];return`<b>${esc(o.n)}</b>${e?esc(e[0]):""}${e&&e[1]?`<small>${esc(e[1])}</small>`:""}${SHARED.includes(o.n)?whoGets(h=>sPool(h,o.n)):""}`}
+  if(o){const e=EFF[o.n];return`<b>${esc(o.n)}</b>${e?sfx(e[0]):""}${e&&e[1]?`<small>${esc(e[1])}</small>`:""}${SHARED.includes(o.n)?whoGets(h=>sPool(h,o.n)):""}`}
   // a part: the full build path of each antique it goes into (on the Heroes tab, only the selected hero's), with the part marked
   const pn=PBY[id];if(pn)return`<b>${esc(pn)}</b>${total(pn)}${afx(pn)}<div class="lab">Used in</div>${USED[pn].filter(a=>all||inPool(cur,a)).map(a=>`<div class="path tree">${chip(a)}<div class="sub">${path(ANTBY[aid(a)][1],pn,a)}</div></div>`).join("")}`;
   const a=ANTBY[id];if(a)return`<b>${esc(a[0])}</b>${total(a[0])}${afx(a[0])}<div class="lab">Build path</div>${path(a[1],"",a[0])}${whoGets(h=>inPool(h,a[0]))}`;
