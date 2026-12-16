@@ -196,11 +196,7 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .tc .active .k{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .tc .cost{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:14px;color:var(--dim)}
 .tc .cost span{display:inline-flex;align-items:center;gap:5px}
-.tc .cost .fi{width:18px;height:18px;padding:2px;border-radius:4px;box-sizing:border-box}
-.tc .fi.range{background:#3d7a3a}
-.tc .fi.cooldown{background:#5b5b5b}
-.tc .fi.mana{background:#2a62b0}
-.tc .fi.area{background:#7a4aa8}
+.tc .cost .fi{width:18px;height:18px}
 /* phones: a smaller tooltip so the longest antique still fits the screen */
 @media(max-width:600px){#tip{font-size:14px;padding:10px 12px}#tip .st,#tip .cost{font-size:13px}#tip .fx{padding:6px 8px}#tip .or{margin:2px 0}#tip .c{padding:2px 8px 2px 2px}#tip .path{gap:3px}#tip .modes{gap:3px 6px;font-size:13px}#tip .lab{margin:6px 0 3px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
