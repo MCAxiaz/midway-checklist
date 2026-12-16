@@ -215,7 +215,7 @@ addEventListener("scroll",hideTip,{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
 function stats(){
   const a=n0(ANT.map(x=>aid(x[0]))),s=n0(ALLS.map(o=>o.id)),h=n0(HN.map(hid));
-  $("sA").firstChild.textContent=a;$("bA").style.transform=`scaleX(${Math.min(a/22,1)})`;
+  $("sA").firstChild.textContent=a;$("bA").style.transform=`scaleX(${a/ANT.length})`;
   $("sS").firstChild.textContent=s;$("bS").style.transform=`scaleX(${s/ALLS.length})`;
   $("sH").firstChild.textContent=h;$("bH").style.transform=`scaleX(${h/HN.length})`;
 }
