@@ -13,14 +13,18 @@ h1{font:400 clamp(32px,6vw,52px)/1.05 Rye,Georgia,serif;margin:0;color:#f6ead8;t
 header p{color:#f3e2c2;margin:10px 0 0;max-width:62ch}
 header a{color:#7fefe0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
-.stat{background:rgba(28,10,16,.85);border:1px solid #5b2634;border-radius:12px;padding:14px 16px;color:#f6ead8}
+.stat{background:rgba(28,10,16,.85);border:1px solid #5b2634;border-radius:12px;padding:14px 12px;color:#f6ead8}
 /* counts use Barlow, which has fixed-width digits, so the count keeps its width as it changes */
 /* Rye digits differ in width: the count sits in a right-aligned box as wide as its total's digits (1ch is the widest digit) */
-.stat b{font-family:Rye,Georgia,serif;font-weight:400;font-size:32px;line-height:1;color:#f6ead8}
+.stat b{font-family:Rye,Georgia,serif;font-weight:400;font-size:24px;line-height:1;color:#f6ead8}
 .stat b .n{display:inline-block;text-align:right}
 #sA .n,#sH .n{width:2ch}
 #sS .n{width:3ch}
-.stat small{display:block;color:#d9c1ab;font-size:14px;margin-top:4px}
+/* the count and its label on one line; on a narrow card the label moves under the count */
+.sl{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.sl .lb{font-family:Rye,Georgia,serif;font-weight:400;color:#d9c1ab;font-size:16px}
+/* tablets: Rye is wide, so the counts shrink a little to keep "184 / 184 Souvenirs" on one line */
+@media(min-width:601px) and (max-width:900px){.stat b{font-size:21px}.sl .lb{font-size:15px}}
 .bar{height:10px;border-radius:5px;background:#4a1d28;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:#41d6c3;transform:scaleX(0);transform-origin:left;transition:transform .3s ease-out}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -38,25 +42,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .find{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;width:21em;max-width:100%;text-overflow:ellipsis}
 /* the hint fits on one line at 21em; a narrower box ends it with an ellipsis */
 .find::placeholder{color:var(--dim);text-overflow:ellipsis}
-.stat .sm{display:none}
 @media(max-width:600px){.ctl,.find{width:100%}}
-/* phones: the three counts share one row with short labels, and the tabs and progress buttons share one line */
+/* phones: each count is one row with its bar beside it, and the tabs and progress buttons share one line */
 @media(max-width:600px){
 header .tent{padding-block:18px 10px}
 h1{font-size:26px}
-.stats{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-.stat{padding:8px;border-radius:10px}
+.stats{grid-template-columns:1fr;gap:4px;margin-top:12px}
+.stat{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:10px}
 .stat b{font-size:18px;white-space:nowrap}
-.stat small{font-size:12px;margin-top:3px}
-.stat .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.stat .sm{display:inline}
-.stat .bar{height:6px;margin-top:6px}
+.sl{flex:0 0 11em;flex-wrap:nowrap;gap:6px}
+.sl .lb{font-size:14px}
+.stat .bar{flex:1;height:6px;margin-top:0}
 nav.tabs .wrap{flex-wrap:nowrap}
 nav.tabs [role=tab]{padding:10px 12px}
 #exp,#imp{padding:8px 10px}
 #exp .lg,#imp .lg{display:none}
 }
-@media(max-width:360px){.stat{padding:8px 6px}.stat b{font-size:15px}nav.tabs [role=tab]{padding:10px}}
+@media(max-width:360px){nav.tabs [role=tab]{padding:10px}}
 section[hidden]{display:none}
 h2{font:400 clamp(24px,3.5vw,32px)/1.1 Rye,Georgia,serif;margin:28px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
