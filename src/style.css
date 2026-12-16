@@ -155,7 +155,7 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .att{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .att>img{width:24px;height:24px;flex:none}
 .picker{display:flex;flex-wrap:wrap;gap:6px}
-/* hero tiles: like collection tiles, the image carries the only border (teal when beaten); the button frame stays transparent */
+/* hero tiles: like collection tiles, the image carries the only border (teal when cleared); the button frame stays transparent */
 .pk,.pk:hover{position:relative;display:block;width:auto;min-height:0;padding:3px;border:0;border-radius:8px;background:none}
 .pk img{display:block;width:64px;height:36px;border-radius:6px;object-fit:cover;border:2px solid var(--line)}
 .pk.d5 img{border-color:var(--acc)}
@@ -173,17 +173,19 @@ dialog .msg{min-height:3em;color:var(--dim);font-size:14px;margin:6px 0 0}
 .hide input:checked{background:var(--acc);border-color:var(--acc)}
 .hide input:checked::before{transform:translateX(16px);background:var(--on-acc)}
 .hide input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#hp h3 img{width:96px;height:54px;border-radius:8px;object-fit:cover}
+#hp h3>img{width:96px;height:54px;border-radius:8px;object-fit:cover}
 #hp h3 .hn{font:400 26px/1.1 Rye,Georgia,serif}
 /* hero card: the portrait shows the completion state like the picker; the pill button sets it */
-#hp h3 img{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out;border:2px solid var(--line)}
-#hp h3 img:not(.d5){filter:grayscale(1);opacity:.6}
-#hp h3 img.d5{border-color:var(--acc)}
-.d5b{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 14px 6px 10px;border:2px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:700;color:var(--dim)}
-.d5b:hover{border-color:var(--acc);color:var(--ink)}
-.d5b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.d5b[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.d5b[aria-pressed=true] svg{fill:currentColor}
+#hp h3>img{transition:filter .15s ease-out,opacity .15s ease-out,border-color .15s ease-out;border:2px solid var(--line)}
+#hp h3>img:not(.d5){filter:grayscale(1);opacity:.6}
+#hp h3>img.d5{border-color:var(--acc)}
+/* the difficulty 5 badge: faded grey until cleared, then full colour with a short stamp */
+.d5b,.d5b:hover{display:block;min-height:0;padding:2px;border:0;border-radius:8px;background:none}
+.d5b img{display:block;width:76px;height:50px;filter:grayscale(1);opacity:.4;transition:filter .15s ease-out,opacity .15s ease-out}
+.d5b:hover img{opacity:.7}
+.d5b[aria-pressed=true] img{filter:none;opacity:1}
+.d5b.stamp img{animation:stamp .3s ease-out}
+@keyframes stamp{from{transform:scale(1.35) rotate(-8deg);opacity:.4}}
 .tc .who{display:flex;flex-wrap:wrap;gap:4px}
 .tc .who img{width:32px;height:18px;border-radius:3px;object-fit:cover}
 .tc .lab{color:var(--dim);font-size:13px;font-weight:700;margin:8px 0 4px}

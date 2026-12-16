@@ -78,7 +78,7 @@ function countsC(){
 function drawPick(){
   const pk=h=>{
     const d5=got.has(hid(h));
-    return`<button type="button" class="pk${d5?" d5":""}" data-pk="${esc(h)}" aria-pressed="${h===cur}" title="${esc(h)}"><img src="${hImg(h)}" alt="${esc(h)}${d5?", beaten on difficulty 5":""}" loading="lazy"></button>`;
+    return`<button type="button" class="pk${d5?" d5":""}" data-pk="${esc(h)}" aria-pressed="${h===cur}" title="${esc(h)}"><img src="${hImg(h)}" alt="${esc(h)}${d5?", cleared difficulty 5":""}" loading="lazy"></button>`;
   };
   $("pick").innerHTML=ATTR.map(([t,k,l])=>`<div class="att" role="group" aria-label="${t}"><img src="${aImg(k)}" alt="${t}" title="${t}"><div class="picker">${l.map(pk).join("")}</div></div>`).join("");
 }
@@ -86,7 +86,7 @@ function drawHero(){
   stale.H=false;
   const h=cur,I=HI[h],d5=got.has(hid(h));
   const parts=Object.keys(PARTS).filter(p=>USED[p].some(a=>inPool(h,a)));
-  $("hp").innerHTML=`<h3><img src="${hImg(h)}" alt=""${d5?' class="d5"':""}><span class="hn">${esc(h)}</span><button type="button" class="d5b" aria-pressed="${d5}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>Beat D5</button></h3>
+  $("hp").innerHTML=`<h3><img src="${hImg(h)}" alt=""${d5?' class="d5"':""}><span class="hn">${esc(h)}</span><button type="button" class="d5b" aria-pressed="${d5}" aria-label="Cleared difficulty 5" title="Cleared difficulty 5"><img src="${icon("ui/d5")}" alt=""></button></h3>
 ${sec("h4","gg","Antiques",I.ants.map(a=>aid(a[0])),I.ants.filter(a=>!(hideH&&got.has(aid(a[0])))).map(([nm])=>card(aid(nm),nm,iImg(nm))))}
 <h5 class="gh">Parts</h5><div class="grid">${parts.map(p=>`<div class="item part" tabindex="0" data-id="p:${slug(p)}">${iImg(p)}<span class="nm">${esc(p)}</span></div>`).join("")}</div>
 <h4 class="gg">Souvenirs <span class="ct" data-sec="${[...I.ex,...I.sh].map(o=>o.id).join(" ")}"></span></h4>
@@ -102,13 +102,12 @@ const sec=(tag,cls,t,ids,cards)=>`<${tag} class="${cls}">${t} <span class="ct" d
 function countsH(){
   document.querySelectorAll("[data-sec]").forEach(s=>{const l=s.dataset.sec.split(" ");s.innerHTML=cnt(n0(l),l.length)});
 }
-// right-click (or the context menu key) on a hero toggles Beat D5
-// Beat D5: set from the hero card button, or by right-clicking (or the context menu key on) a hero tile
+// Cleared difficulty 5: set from the hero card button, or by right-clicking (or the context menu key on) a hero tile
 function toggleD5(h){
   const id=hid(h),on=!got.has(id);on?got.add(id):got.delete(id);save();
   const f=document.activeElement?.dataset?.pk;drawPick();stats();
   if(f)document.querySelector(`[data-pk="${CSS.escape(f)}"]`).focus();
-  if(h===cur){$("hp").querySelector(".d5b").setAttribute("aria-pressed",on);$("hp").querySelector("h3 img").classList.toggle("d5",on)}
+  if(h===cur){const b=$("hp").querySelector(".d5b");b.setAttribute("aria-pressed",on);b.classList.toggle("stamp",on);$("hp").querySelector("h3>img").classList.toggle("d5",on)}
 }
 $("pick").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-pk]");if(!b)return;e.preventDefault();toggleD5(b.dataset.pk)});
 $("hp").addEventListener("click",e=>{if(e.target.closest(".d5b"))toggleD5(cur)});
